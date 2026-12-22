@@ -22,10 +22,10 @@
 Touch-AoE 通过第一视角视频研究手在靠近、接触和操作物体时的几何与触觉变化。给定 RGB 视频和相机内参，**Ego Hand Interface（EHI）** 预测器在同一手部网格上联合估计手部姿态、表面交互场（SIF）、接触状态和相对触觉响应。
 
 <p align="center">
-  <img src="docs/fig1-touch-aoe-overview.png" width="100%" alt="Touch-AoE 结合几何与触觉测量，配对裸手和戴手套的画面，并用 EHI 预测结果为机器人学习标注人类操作视频。">
+  <img src="docs/fig1-touch-aoe-overview.png" width="100%" alt="Touch-AoE 框架，包括 EHI 表征、FeelFormer、双向外观配对、Touch-AoE GT、标注及灵巧手迁移。">
 </p>
 
-**图 1. 从实测交互到机器人学习。** 我们将同一动作的裸手画面与戴手套画面配对，用于训练 EHI 预测器。随后，我们用该模型标注了 2,000 小时的第一视角视频，并在真实机器人灵巧手上评估使用这些标注进行预训练的迁移效果。
+**图 1. Touch-AoE 框架。** FeelFormer 从第一视角视频联合预测几何与触觉。图中展示了 EHI 表征、双向外观配对、数据与标注，以及向灵巧机器人手的迁移。
 
 FeelFormer-Base 使用 V-JEPA 2.1 ViT-B/16 骨干，输入为 512 × 288 的四帧因果窗口。模型预测每个窗口的最后一帧，视频开头也会输出预测。
 
@@ -130,7 +130,7 @@ touch-aoe-visualize \
 | `pose`、`betas` | `[2,48]`、`[2,10]` | MANO 轴角参数和形状系数，轴角单位为弧度 |
 | `contact`、`intensity` | 均为 `[2,778]` | 每个手部顶点的接触概率和非负相对触觉响应 |
 
-推理使用 PyTorch、[V-JEPA 2.1](https://github.com/facebookresearch/vjepa2) 和 [manotorch](https://github.com/lixiny/manotorch)。触觉头沿用了 [TouchAnything](https://github.com/Jianyi2004/TouchAnything) 的时序注意力与图像融合设计，所需的 PyTorch 模块已在本仓库中实现。随仓库分发的 V-JEPA 源码保留其 [MIT 许可证](touch_aoe/vendor/vjepa21/LICENSE)。
+推理使用 PyTorch、[V-JEPA 2.1](https://github.com/facebookresearch/vjepa2) 和 [manotorch](https://github.com/lixiny/manotorch)。随仓库分发的 V-JEPA 源码保留其 [MIT 许可证](touch_aoe/vendor/vjepa21/LICENSE)。
 
 ## 数据集
 

@@ -18,10 +18,10 @@
 Touch-AoE models how hands approach, touch, and manipulate objects in first-person video. Given RGB video and camera intrinsics, the **Ego Hand Interface (EHI)** predictor estimates hand pose, a surface interaction field (SIF), contact, and relative tactile response on a shared hand mesh.
 
 <p align="center">
-  <img src="docs/fig1-touch-aoe-overview.png" width="100%" alt="Touch-AoE combines geometry and tactile measurements, pairs bare and gloved views, and uses EHI predictions to annotate human video for robot learning.">
+  <img src="docs/fig1-touch-aoe-overview.png" width="100%" alt="Touch-AoE framework with the Ego Hand Interface, FeelFormer, bidirectional appearance pairing, Touch-AoE GT, annotations, and dexterous hand transfer.">
 </p>
 
-**Figure 1. From measured interactions to robot learning.** We pair bare-hand and gloved views of the same action to train the EHI predictor. We then use it to annotate 2,000 hours of egocentric video and evaluate how pretraining on these annotations transfers to a real dexterous robot hand.
+**Figure 1. Touch-AoE framework.** FeelFormer jointly predicts geometry and touch from egocentric video. The overview shows the Ego Hand Interface, bidirectional pairing, data and annotations, and transfer to a dexterous robot hand.
 
 FeelFormer-Base uses a V-JEPA 2.1 ViT-B/16 backbone and a causal window of four 512 × 288 frames. It predicts the newest frame, including at the start of the clip.
 
@@ -126,7 +126,7 @@ Each array starts with a frame dimension. `frame_indices` are zero-based. `times
 | `pose`, `betas` | `[2,48]`, `[2,10]` | MANO axis–angle parameters in radians and shape coefficients |
 | `contact`, `intensity` | `[2,778]` each | Contact probability and nonnegative relative tactile response at each vertex |
 
-Inference uses PyTorch, [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2), and [manotorch](https://github.com/lixiny/manotorch). The tactile head retains the temporal attention and image fusion design from [TouchAnything](https://github.com/Jianyi2004/TouchAnything) through local PyTorch modules. The bundled V-JEPA files retain their [MIT license](touch_aoe/vendor/vjepa21/LICENSE).
+Inference uses PyTorch, [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2), and [manotorch](https://github.com/lixiny/manotorch). The bundled V-JEPA files retain their [MIT license](touch_aoe/vendor/vjepa21/LICENSE).
 
 ## Dataset
 
