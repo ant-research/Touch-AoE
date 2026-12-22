@@ -54,7 +54,13 @@ python -m pip install -e .
 
 ## 运行推理
 
-将单独发布的 `TouchAoE-FeelFormer-base.pt` 放入 `weights/`。FeelFormer-Base 是 **Joint + Pair** 训练的 **第 3 个 epoch** 权重。训练联合使用触觉与几何监督，并在配对的裸手和戴手套画面上进行接触监督对比学习。训练数据包含 Pro-E。
+在仓库根目录下，任选一种命令行工具（`pip install huggingface_hub` 或 `pip install modelscope`）下载 FeelFormer-Base 权重和配置文件：
+
+```bash
+hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
+# 或
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
+```
 
 运行仓库附带的演示视频：
 
@@ -62,7 +68,7 @@ python -m pip install -e .
 touch-aoe-infer \
   --video demo/oakink2.mp4 \
   --camera demo/oakink2-camera.json \
-  --checkpoint weights/TouchAoE-FeelFormer-base.pt \
+  --checkpoint weights/model.pt \
   --mano-root external/mano \
   --output outputs/oakink2.npz
 ```
@@ -81,7 +87,7 @@ from touch_aoe.infer import predict_video
 from touch_aoe.model import EHIPredictor
 
 model = EHIPredictor.from_checkpoint(
-    "weights/TouchAoE-FeelFormer-base.pt",
+    "weights/model.pt",
     mano_root="external/mano",
     device="cuda",
 )
@@ -117,3 +123,46 @@ touch-aoe-visualize \
 | `contact`、`intensity` | 均为 `[2,778]` | 每个手部顶点的接触概率和非负相对触觉响应 |
 
 推理使用 PyTorch、[V-JEPA 2.1](https://github.com/facebookresearch/vjepa2) 和 [manotorch](https://github.com/lixiny/manotorch)。触觉头沿用了 [TouchAnything](https://github.com/Jianyi2004/TouchAnything) 的时序注意力与图像融合设计，所需的 PyTorch 模块已在本仓库中实现。随仓库分发的 V-JEPA 源码保留其 [MIT 许可证](touch_aoe/vendor/vjepa21/LICENSE)。
+
+## 数据集
+
+Touch-AoE 提供两套基准数据。**几何（Geometry）** 包含双目视频及对应的三维手部姿态、物体扫描模型与位姿、表面交互场（SIF）和几何接触标注。**触觉（Tactile）** 包含双目视频及同步实测的手部表面接触状态和相对触觉响应。
+
+从 [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) 或 [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE) 下载两套数据（约 **186 GB**，不含模型权重），任选以下一种方式：
+
+```bash
+# Hugging Face
+python -m pip install huggingface_hub
+hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+```
+
+```bash
+# ModelScope
+python -m pip install modelscope
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+```
+
+启动[可视化工具](https://huggingface.co/datasets/inclusionAI/Touch-AoE/blob/main/examples/view.py)，在浏览器中打开终端打印的网址，即可对照视频查看标注：
+
+```bash
+cd ../Touch-AoE-data
+python -m pip install numpy opencv-python-headless
+python examples/view.py .
+```
+
+如需用 Python 读取几何和触觉标注，请参阅[数据读取示例](https://huggingface.co/datasets/inclusionAI/Touch-AoE#read-the-data-in-python)或下载目录中的 `README.md`。
+
+## 引用
+
+如果Touch-AoE对您有帮助，请引用我们的工作：
+
+```bibtex
+@misc{yang2026touchaoe,
+  title  = {{Touch-AoE}: Joint Tactile and Geometric Modeling of Egocentric Hand Manipulation},
+  author = {Yang, Yifan and Jin, Yanlin and Yang, Bowen and Wang, Yunliang and
+            Li, Zishuo and Zhou, Zhaowen and Miao, Changtao and Zhang, Zhao and
+            Zhang, Qun and Xu, Yingtian and Zhang, Bo and Li, Zhe and Zhu, Kai},
+  year   = {2026},
+  url    = {https://ant-research.github.io/Touch-AoE/}
+}
+```
