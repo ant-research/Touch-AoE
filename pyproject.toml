@@ -14,10 +14,12 @@ dependencies = [
     "av>=13",
     "einops>=0.7",
     "timm>=0.9",
+    "Pillow>=10.1",
 ]
 
 [project.scripts]
 touch-aoe-infer = "touch_aoe.infer:main"
+touch-aoe-visualize = "touch_aoe.visualize:main"
 
 [tool.setuptools.packages.find]
 include = ["touch_aoe*"]

@@ -127,7 +127,8 @@ def main():
         "--camera", type=Path, help="JSON camera intrinsics for the original video"
     )
     parser.add_argument("--mano-root", required=True, type=Path)
-    parser.add_argument("--touchanything-dir", required=True, type=Path)
+    # Accept the old flag so existing inference commands also work.
+    parser.add_argument("--touchanything-dir", type=Path, help=argparse.SUPPRESS)
     parser.add_argument(
         "--checkpoint", required=True, type=Path, help="Local Joint + Pair checkpoint"
     )
@@ -148,7 +149,6 @@ def main():
     model = EHIPredictor.from_checkpoint(
         args.checkpoint,
         mano_root=args.mano_root,
-        touchanything_dir=args.touchanything_dir,
         device=args.device,
     )
     output = predict_video(

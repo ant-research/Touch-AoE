@@ -14,30 +14,12 @@ IMAGE_HEIGHT, IMAGE_WIDTH = 288, 512
 
 
 class MaskedTemporalCore(nn.Module):
-    """Apply temporal and spatial attention with an explicit history mask.
-
-    Native BoundedBatchAttention rejects masks. We explicitly call PyTorch's
-    base MultiheadAttention.forward with the native parameter object, supplying
-    a mask sliced together with each independent-sequence chunk. Nothing is
-    monkeypatched. As in the native stable temporal path, math SDPA is used for
-    length-four temporal attention; spatial attention retains its normal path.
-    """
+    """Apply temporal and spatial attention with a mask for observed frames."""
 
     def __init__(self, native: nn.Module, *, chunk_size: int = 8192):
         super().__init__()
         if type(chunk_size) is not int or not 1 <= chunk_size <= 8192:
             raise ValueError("temporal chunk_size must be an integer in [1,8192]")
-        for name in ("input_proj", "temporal_pos_encoding", "layers", "norm"):
-            if not hasattr(native, name):
-                raise TypeError("native temporal module is missing " + name)
-        for layer in native.layers:
-            if (
-                not isinstance(layer.temporal_attn, nn.MultiheadAttention)
-                or not layer.temporal_attn.batch_first
-            ):
-                raise TypeError(
-                    "native temporal attention must be batch-first MultiheadAttention"
-                )
         self.native = native
         self.chunk_size = chunk_size
 
@@ -54,14 +36,12 @@ class MaskedTemporalCore(nn.Module):
         with sdpa_kernel(SDPBackend.MATH):
             for first in range(0, len(sequence), self.chunk_size):
                 last = first + self.chunk_size
-                # Native BoundedBatchAttention slices Q/K/V separately. Keep
-                # these distinct view objects: MHA's packed projection chooses
-                # a different floating-point path when Q is K is V.
+                # Separate views preserve the projection path used by the
+                # released checkpoint's original inference implementation.
                 query = sequence[first:last]
                 key = sequence[first:last]
                 value = sequence[first:last]
-                value, _ = nn.MultiheadAttention.forward(
-                    attention,
+                value, _ = attention(
                     query,
                     key,
                     value,
@@ -93,7 +73,7 @@ class MaskedTemporalCore(nn.Module):
             torch.where(observed, visual, torch.zeros_like(visual))
         )
         x = x.permute(0, 2, 1, 3).reshape(b * n, t, d)
-        x = self.native.temporal_pos_encoding(x)
+        x = x + self.native.temporal_pos_encoding.pe[:, :t]
         x = x.reshape(b, n, t, d).permute(0, 2, 1, 3)
         padding = (~frame_valid)[:, None, :].expand(b, n, t).reshape(b * n, t)
         for layer in self.native.layers:
@@ -154,11 +134,11 @@ class VJEPAFeatures(nn.Module):
 class EHIPredictor(nn.Module):
     """Predict geometry and touch for the newest frame in each four-frame window."""
 
-    def __init__(self, mano_root, touchanything_root):
+    def __init__(self, mano_root, touchanything_root=None):
         super().__init__()
         self.encoder = VJEPAFeatures()
         self.geometry = GeometryHead(mano_root)
-        self.tactile, temporal = tactile_head(touchanything_root)
+        self.tactile, temporal = tactile_head()
         self.shared = MaskedTemporalCore(temporal)
         self.calibration = nn.Sequential(
             nn.Linear(7, 128), nn.GELU(), nn.Linear(128, 768)
@@ -177,10 +157,15 @@ class EHIPredictor(nn.Module):
         )
 
     @classmethod
-    def from_checkpoint(cls, checkpoint, *, mano_root, touchanything_dir, device="cpu"):
-        """Load a released checkpoint and return a model ready for inference."""
+    def from_checkpoint(
+        cls, checkpoint, *, mano_root, device="cpu", touchanything_dir=None
+    ):
+        """Load a released checkpoint and return a model ready for inference.
+
+        The legacy touchanything_dir keyword remains accepted for older callers.
+        """
         state = read_model_state(checkpoint)
-        model = cls(mano_root, touchanything_dir)
+        model = cls(mano_root)
         model.load_canonical_state(state)
         return model.to(device).eval().requires_grad_(False)
 
@@ -270,7 +255,7 @@ class EHIPredictor(nn.Module):
         visual, cls = self.visual_features(rgb, frame_valid, K, K_valid)
         b = len(rgb)
         native = self.geometry.backbone
-        contact, response = self._surface_output(visual[:, -1:])
+        contact, response = self._surface_output(visual[:, -1])
         p = native.patch_proj(visual)
         yy, xx = torch.meshgrid(
             torch.linspace(-1, 1, 18, device=p.device),
@@ -357,7 +342,7 @@ class EHIPredictor(nn.Module):
     def _surface_output(self, visual):
         native = self.tactile
         b = len(visual)
-        queries = native.pose(visual.new_zeros(b, 1, 42, 3))
+        queries = native.pose(b)
         fused = native.fusion(visual, queries).reshape(b * 2, 21, -1)
         joints = native.joint_projection(fused)
         width = native.vertex_queries.shape[-1]

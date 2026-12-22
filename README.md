@@ -23,11 +23,17 @@ Touch-AoE models how hands approach, touch, and manipulate objects in first-pers
 
 **Figure 1. From measured interactions to robot learning.** We pair bare-hand and gloved views of the same action to train the EHI predictor. We then use it to annotate 2,000 hours of egocentric video and evaluate how pretraining on these annotations transfers to a real dexterous robot hand.
 
-## Inference
+FeelFormer-Base uses a V-JEPA 2.1 ViT-B/16 backbone and a causal window of four 512 × 288 frames. It predicts the newest frame, including at the start of the clip.
 
-Predict 3D hand pose, hand–object interaction, and tactile response from an egocentric RGB video. The EHI Predictor uses V-JEPA 2.1 ViT-B/16 and a four-frame causal window at 512 × 288. It outputs the newest frame's prediction, including at the start of the clip.
+## Demo
 
-### Install
+[Download the OakInk2 clip](demo/oakink2.mp4) · [Camera intrinsics](demo/oakink2-camera.json) · [Media attribution and license](demo/NOTICE.md)
+
+![FeelFormer-Base predictions on OakInk2. The panels show input RGB, projected hand joints and surface interaction vectors, and relative tactile response.](demo/oakink2-predictions.gif)
+
+The clip is 4.4 seconds long. The GIF shows model predictions. Its response color scale runs from 0 to 0.3 and is fixed across frames.
+
+## Install
 
 Use Python 3.10. For CUDA inference, use a PyTorch build compatible with your GPU.
 
@@ -38,54 +44,72 @@ python -m pip install "numpy==1.23.5" setuptools wheel
 python -m pip install --no-build-isolation "chumpy==0.70"
 python -m pip install "manotorch @ git+https://github.com/lixiny/manotorch.git"
 python -m pip install -e .
-
-git clone https://github.com/Jianyi2004/TouchAnything.git external/TouchAnything
-git -C external/TouchAnything checkout d74f9ef5c189a957b7ff72781a0c998e41b45a56
 ```
 
 Obtain the MANO v1.2 hand models from [MANO](https://mano.is.tue.mpg.de/) under its terms. Put `MANO_LEFT.pkl` and `MANO_RIGHT.pkl` in `external/mano/models/`.
 
-### Run inference
+## Run inference
 
-The release checkpoint is **Joint + Pair (Pro-E E3, update 308,256)**. It is planned for Hugging Face distribution. Place the downloaded `touch-aoe-joint-pair-pro-e-e3-u308256.pt` under `weights/`. The runner accepts either the full-state checkpoint or its model-only export.
+Place the separately distributed `TouchAoE-FeelFormer-base.pt` under `weights/`. FeelFormer-Base is the **Joint + Pair** model at **epoch 3**, trained with joint tactile and geometry supervision and contact-supervised contrastive learning on paired bare-hand and gloved views. The training mixture includes Pro-E.
+
+Run on the bundled demo:
 
 ```bash
 touch-aoe-infer \
-  --video input.mp4 \
-  --checkpoint weights/touch-aoe-joint-pair-pro-e-e3-u308256.pt \
+  --video demo/oakink2.mp4 \
+  --camera demo/oakink2-camera.json \
+  --checkpoint weights/TouchAoE-FeelFormer-base.pt \
   --mano-root external/mano \
-  --touchanything-dir external/TouchAnything \
-  --output outputs/predictions.npz
+  --output outputs/oakink2.npz
 ```
 
-- Use `--camera camera.json` to supply intrinsics for a rectified video. For example, `{"K": [[540, 0, 256], [0, 540, 144], [0, 0, 1]]}` defines a camera in the original frame's pixel coordinates. The runner rescales the matrix with the RGB image. Omit this option when calibration is unavailable.
-- The runner predicts every decoded frame at the input frame rate. Use 30 fps footage for timing closest to the model's training data.
-- Use `--device cpu --batch-size 1` on CPU or decrease `--batch-size` on a GPU with limited memory. Automatic precision uses BF16 on supported CUDA devices and FP32 on CPU. Set `--precision fp32` to select FP32 explicitly.
+For your own rectified RGB video, supply a 3 × 3 camera matrix in the original frame's pixel coordinates, for example `{"K": [[540, 0, 256], [0, 540, 144], [0, 0, 1]]}`. Omit `--camera` if calibration is unavailable. Inference follows the decoded frame rate. Use 30 fps footage for timing closest to the training data.
 
-For use from Python:
+Use `--device cpu --batch-size 1` on CPU. Automatic precision uses BF16 on supported CUDA devices and FP32 elsewhere. Use `--precision fp32` to select FP32 explicitly.
+
+Or call the Python API:
 
 ```python
+import json
+import numpy as np
+
 from touch_aoe.infer import predict_video
 from touch_aoe.model import EHIPredictor
 
 model = EHIPredictor.from_checkpoint(
-    "weights/touch-aoe-joint-pair-pro-e-e3-u308256.pt",
+    "weights/TouchAoE-FeelFormer-base.pt",
     mano_root="external/mano",
-    touchanything_dir="external/TouchAnything",
     device="cuda",
 )
-predictions = predict_video(model, "input.mp4")
+with open("demo/oakink2-camera.json") as stream:
+    camera = np.array(json.load(stream)["K"])
+predictions = predict_video(model, "demo/oakink2.mp4", camera=camera)
 ```
 
-### Outputs
+## Visualize predictions
 
-Each array starts with a frame dimension. `frame_indices` are zero-based and `timestamps` are presentation times in seconds, with `NaN` for missing timestamps. Hand arrays are ordered left, then right.
+Generate the three-panel GIF from the source video, its camera intrinsics, and the prediction archive:
+
+```bash
+touch-aoe-visualize \
+  --video demo/oakink2.mp4 \
+  --camera demo/oakink2-camera.json \
+  --predictions outputs/oakink2.npz \
+  --response-max 0.3 \
+  --output outputs/oakink2-predictions.gif
+```
+
+Use `--surface contact` to show the contact head's probabilities. The color scale affects rendering only.
+
+## Outputs
+
+Each array starts with a frame dimension. `frame_indices` are zero-based. `timestamps` are presentation times in seconds, with `NaN` for missing timestamps. The hand axis is ordered left, then right.
 
 | Array | Shape per frame | Meaning |
 | --- | --- | --- |
-| `vertices`, `joints` | `[2,778,3]`, `[2,21,3]` | MANO vertices and joints in camera coordinates, in metres |
+| `vertices`, `joints` | `[2,778,3]`, `[2,21,3]` | MANO mesh vertices and joints in camera coordinates, in metres |
 | `anchors`, `endpoints`, `field` | `[2,21,3]` each | Surface interaction field (SIF) anchors, predicted object endpoints, and endpoint-minus-anchor vectors, in metres |
 | `pose`, `betas` | `[2,48]`, `[2,10]` | MANO axis–angle parameters in radians and shape coefficients |
 | `contact`, `intensity` | `[2,778]` each | Contact probability and nonnegative relative tactile response at each vertex |
 
-The code uses [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2), [TouchAnything](https://github.com/Jianyi2004/TouchAnything), and [manotorch](https://github.com/lixiny/manotorch). The bundled V-JEPA files retain their [MIT license](touch_aoe/vendor/vjepa21/LICENSE).
+Inference uses PyTorch, [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2), and [manotorch](https://github.com/lixiny/manotorch). The tactile head retains the temporal attention and image fusion design from [TouchAnything](https://github.com/Jianyi2004/TouchAnything) through local PyTorch modules. The bundled V-JEPA files retain their [MIT license](touch_aoe/vendor/vjepa21/LICENSE).

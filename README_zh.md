@@ -27,8 +27,93 @@ Touch-AoE 通过第一视角视频研究手在靠近、接触和操作物体时�
 
 **图 1. 从实测交互到机器人学习。** 我们将同一动作的裸手画面与戴手套画面配对，用于训练 EHI 预测器。随后，我们用该模型标注了 2,000 小时的第一视角视频，并在真实机器人灵巧手上评估使用这些标注进行预训练的迁移效果。
 
-## 模型推理
+FeelFormer-Base 使用 V-JEPA 2.1 ViT-B/16 骨干，输入为 512 × 288 的四帧因果窗口。模型预测每个窗口的最后一帧，视频开头也会输出预测。
 
-正式版使用 **Joint + Pair（Pro-E E3，308,256 步）** 权重。推理入口 `touch-aoe-infer` 从第一视角 RGB 视频逐帧估计手部姿态、表面交互场、接触概率和相对触觉响应，并支持传入相机内参。
+## 演示
 
-[安装依赖](README.md#install) · [运行推理](README.md#run-inference) · [输出格式](README.md#outputs)
+[下载 OakInk2 视频](demo/oakink2.mp4) · [相机内参](demo/oakink2-camera.json) · [素材来源与许可](demo/NOTICE.md)
+
+![FeelFormer-Base 在 OakInk2 上的预测。从左到右为输入 RGB、投影后的手部关节和表面交互向量，以及相对触觉响应。](demo/oakink2-predictions.gif)
+
+视频长 4.4 秒。GIF 展示模型预测。触觉响应色标固定为 0 到 0.3，所有帧使用同一色标。
+
+## 安装
+
+使用 Python 3.10。若使用 CUDA 推理，请安装与显卡兼容的 PyTorch。
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install "numpy==1.23.5" setuptools wheel
+python -m pip install --no-build-isolation "chumpy==0.70"
+python -m pip install "manotorch @ git+https://github.com/lixiny/manotorch.git"
+python -m pip install -e .
+```
+
+按 [MANO](https://mano.is.tue.mpg.de/) 的条款获取 MANO v1.2 手模型。将 `MANO_LEFT.pkl` 和 `MANO_RIGHT.pkl` 放入 `external/mano/models/`。
+
+## 运行推理
+
+将单独发布的 `TouchAoE-FeelFormer-base.pt` 放入 `weights/`。FeelFormer-Base 是 **Joint + Pair** 训练的 **第 3 个 epoch** 权重。训练联合使用触觉与几何监督，并在配对的裸手和戴手套画面上进行接触监督对比学习。训练数据包含 Pro-E。
+
+运行仓库附带的演示视频：
+
+```bash
+touch-aoe-infer \
+  --video demo/oakink2.mp4 \
+  --camera demo/oakink2-camera.json \
+  --checkpoint weights/TouchAoE-FeelFormer-base.pt \
+  --mano-root external/mano \
+  --output outputs/oakink2.npz
+```
+
+如果使用自己的已校正 RGB 视频，请提供原始帧像素坐标下的 3 × 3 相机矩阵，例如 `{"K": [[540, 0, 256], [0, 540, 144], [0, 0, 1]]}`。缺少标定时可省略 `--camera`。推理沿用解码帧率，使用 30 fps 视频时，帧间距最接近训练数据。
+
+CPU 推理可用 `--device cpu --batch-size 1`。自动精度在支持 BF16 的 CUDA 设备上使用 BF16，其余设备使用 FP32。可用 `--precision fp32` 显式选择 FP32。
+
+也可以使用 Python 接口：
+
+```python
+import json
+import numpy as np
+
+from touch_aoe.infer import predict_video
+from touch_aoe.model import EHIPredictor
+
+model = EHIPredictor.from_checkpoint(
+    "weights/TouchAoE-FeelFormer-base.pt",
+    mano_root="external/mano",
+    device="cuda",
+)
+with open("demo/oakink2-camera.json") as stream:
+    camera = np.array(json.load(stream)["K"])
+predictions = predict_video(model, "demo/oakink2.mp4", camera=camera)
+```
+
+## 可视化预测
+
+将输入视频、相机内参和预测文件传给可视化命令，生成三栏 GIF：
+
+```bash
+touch-aoe-visualize \
+  --video demo/oakink2.mp4 \
+  --camera demo/oakink2-camera.json \
+  --predictions outputs/oakink2.npz \
+  --response-max 0.3 \
+  --output outputs/oakink2-predictions.gif
+```
+
+可用 `--surface contact` 显示接触头预测的概率。颜色刻度仅影响渲染。
+
+## 输出
+
+每个数组的第一维为帧。`frame_indices` 从 0 开始。`timestamps` 是以秒为单位的显示时间，缺失时为 `NaN`。双手的顺序为左手、右手。
+
+| 数组 | 每帧形状 | 含义 |
+| --- | --- | --- |
+| `vertices`、`joints` | `[2,778,3]`、`[2,21,3]` | 相机坐标系中的 MANO 网格顶点和关节，单位为米 |
+| `anchors`、`endpoints`、`field` | 均为 `[2,21,3]` | 表面交互场（SIF）的锚点、预测物体端点和端点减锚点得到的向量，单位为米 |
+| `pose`、`betas` | `[2,48]`、`[2,10]` | MANO 轴角参数和形状系数，轴角单位为弧度 |
+| `contact`、`intensity` | 均为 `[2,778]` | 每个手部顶点的接触概率和非负相对触觉响应 |
+
+推理使用 PyTorch、[V-JEPA 2.1](https://github.com/facebookresearch/vjepa2) 和 [manotorch](https://github.com/lixiny/manotorch)。触觉头沿用了 [TouchAnything](https://github.com/Jianyi2004/TouchAnything) 的时序注意力与图像融合设计，所需的 PyTorch 模块已在本仓库中实现。随仓库分发的 V-JEPA 源码保留其 [MIT 许可证](touch_aoe/vendor/vjepa21/LICENSE)。
