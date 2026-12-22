@@ -14,7 +14,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/arXiv-Coming%20soon-b31b1b.svg" alt="arXiv 待发布">
-  <img src="https://img.shields.io/badge/Project%20Page-Coming%20soon-1677FF.svg" alt="项目主页待发布">
+  <a href="https://ant-research.github.io/Touch-AoE/"><img src="https://img.shields.io/badge/Project%20Page-Website-1677FF.svg" alt="项目主页"></a>
   <a href="https://huggingface.co/datasets/inclusionAI/Touch-AoE"><img src="https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E.svg" alt="Hugging Face 上的 Touch-AoE 数据集"></a>
   <a href="https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE"><img src="https://img.shields.io/badge/ModelScope-Dataset-624AFF.svg" alt="ModelScope 上的 Touch-AoE 数据集"></a>
 </p>
@@ -29,4 +29,6 @@ Touch-AoE 通过第一视角视频研究手在靠近、接触和操作物体时�
 
 ## 模型推理
 
-团队将在本仓库中补充 EHI 预测器的推理代码。
+正式版使用 **Joint + Pair（Pro-E E3，308,256 步）** 权重。推理入口 `touch-aoe-infer` 从第一视角 RGB 视频逐帧估计手部姿态、表面交互场、接触概率和相对触觉响应，并支持传入相机内参。
+
+[安装依赖](README.md#install) · [运行推理](README.md#run-inference) · [输出格式](README.md#outputs)

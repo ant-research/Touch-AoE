@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "touch-aoe"
+version = "0.2.0"
+description = "Camera-aware geometry and tactile prediction from egocentric video"
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "torch>=2.6",
+    "numpy>=1.23.5,<1.24",
+    "av>=13",
+    "einops>=0.7",
+    "timm>=0.9",
+]
+
+[project.scripts]
+touch-aoe-infer = "touch_aoe.infer:main"
+
+[tool.setuptools.packages.find]
+include = ["touch_aoe*"]
+
+[tool.setuptools.package-data]
+touch_aoe = ["resources/*.json", "vendor/vjepa21/LICENSE", "vendor/vjepa21/UPSTREAM.json"]
