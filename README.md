@@ -50,7 +50,13 @@ Obtain the MANO v1.2 hand models from [MANO](https://mano.is.tue.mpg.de/) under 
 
 ## Run inference
 
-Place the separately distributed `TouchAoE-FeelFormer-base.pt` under `weights/`. FeelFormer-Base is the **Joint + Pair** model at **epoch 3**, trained with joint tactile and geometry supervision and contact-supervised contrastive learning on paired bare-hand and gloved views. The training mixture includes Pro-E.
+Download FeelFormer-Base from the repository root using either CLI (`pip install huggingface_hub` or `pip install modelscope`):
+
+```bash
+hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
+# or
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
+```
 
 Run on the bundled demo:
 
@@ -58,7 +64,7 @@ Run on the bundled demo:
 touch-aoe-infer \
   --video demo/oakink2.mp4 \
   --camera demo/oakink2-camera.json \
-  --checkpoint weights/TouchAoE-FeelFormer-base.pt \
+  --checkpoint weights/model.pt \
   --mano-root external/mano \
   --output outputs/oakink2.npz
 ```
@@ -77,7 +83,7 @@ from touch_aoe.infer import predict_video
 from touch_aoe.model import EHIPredictor
 
 model = EHIPredictor.from_checkpoint(
-    "weights/TouchAoE-FeelFormer-base.pt",
+    "weights/model.pt",
     mano_root="external/mano",
     device="cuda",
 )
@@ -113,3 +119,46 @@ Each array starts with a frame dimension. `frame_indices` are zero-based. `times
 | `contact`, `intensity` | `[2,778]` each | Contact probability and nonnegative relative tactile response at each vertex |
 
 Inference uses PyTorch, [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2), and [manotorch](https://github.com/lixiny/manotorch). The tactile head retains the temporal attention and image fusion design from [TouchAnything](https://github.com/Jianyi2004/TouchAnything) through local PyTorch modules. The bundled V-JEPA files retain their [MIT license](touch_aoe/vendor/vjepa21/LICENSE).
+
+## Dataset
+
+Touch-AoE provides two benchmarks. **Geometry** pairs stereo video with 3D hand pose, object scans and poses, SIF, and geometric contact. **Tactile** pairs stereo video with measured contact and relative tactile response on the hand surface.
+
+Download both benchmarks (about **186 GB**, excluding model weights) from [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) or [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE):
+
+```bash
+# Hugging Face
+python -m pip install huggingface_hub
+hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+```
+
+```bash
+# ModelScope
+python -m pip install modelscope
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+```
+
+To browse the annotations alongside the videos, launch the [viewer](https://huggingface.co/datasets/inclusionAI/Touch-AoE/blob/main/examples/view.py) and open the URL printed in the terminal:
+
+```bash
+cd ../Touch-AoE-data
+python -m pip install numpy opencv-python-headless
+python examples/view.py .
+```
+
+See the [Python examples](https://huggingface.co/datasets/inclusionAI/Touch-AoE#read-the-data-in-python) for loading Geometry and Tactile annotations, or open `README.md` in the downloaded folder.
+
+## Citation
+
+If you find Touch-AoE useful, please kindly cite our work:
+
+```bibtex
+@misc{yang2026touchaoe,
+  title  = {{Touch-AoE}: Joint Tactile and Geometric Modeling of Egocentric Hand Manipulation},
+  author = {Yang, Yifan and Jin, Yanlin and Yang, Bowen and Wang, Yunliang and
+            Li, Zishuo and Zhou, Zhaowen and Miao, Changtao and Zhang, Zhao and
+            Zhang, Qun and Xu, Yingtian and Zhang, Bo and Li, Zhe and Zhu, Kai},
+  year   = {2026},
+  url    = {https://ant-research.github.io/Touch-AoE/}
+}
+```
