@@ -52,15 +52,23 @@ python -m pip install -e .
 
 按 [MANO](https://mano.is.tue.mpg.de/) 的条款获取 MANO v1.2 手模型。将 `MANO_LEFT.pkl` 和 `MANO_RIGHT.pkl` 放入 `external/mano/models/`。
 
+根据下载平台安装相应的命令行工具：Hugging Face 使用 `python -m pip install huggingface_hub`，ModelScope 使用 `python -m pip install modelscope`。
+
 ## 运行推理
 
-在仓库根目录下，任选一种命令行工具（`pip install huggingface_hub` 或 `pip install modelscope`）下载 FeelFormer-Base 权重和配置文件：
+### 下载预训练权重
+
+**FeelFormer-Base** 预训练权重已发布至 [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) 和 [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE)。在仓库根目录下执行以下任一命令即可下载。
 
 ```bash
+# Hugging Face
 hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
-# 或
+
+# ModelScope
 modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
 ```
+
+### 视频推理
 
 运行仓库附带的演示视频：
 

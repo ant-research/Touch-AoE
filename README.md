@@ -48,15 +48,23 @@ python -m pip install -e .
 
 Obtain the MANO v1.2 hand models from [MANO](https://mano.is.tue.mpg.de/) under its terms. Put `MANO_LEFT.pkl` and `MANO_RIGHT.pkl` in `external/mano/models/`.
 
+Install the CLI for your preferred download platform: `python -m pip install huggingface_hub` for Hugging Face or `python -m pip install modelscope` for ModelScope.
+
 ## Run inference
 
-Download FeelFormer-Base from the repository root using either CLI (`pip install huggingface_hub` or `pip install modelscope`):
+### Download pretrained weights
+
+The pretrained **FeelFormer-Base** checkpoint is available on [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) and [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE). Run either command below from the repository root.
 
 ```bash
+# Hugging Face
 hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
-# or
+
+# ModelScope
 modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --include 'weights/*'
 ```
+
+### Predict from video
 
 Run on the bundled demo:
 
