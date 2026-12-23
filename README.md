@@ -1,8 +1,12 @@
-# Touch-AoE
+<h1 align="center"><img src="docs/touch-aoe-title.svg" alt="Touch-AoE" width="320"></h1>
 
 <h2 align="center">
   Touch-AoE: Joint Tactile and Geometric Modeling<br>of Egocentric Hand Manipulation
 </h2>
+
+<p align="center">
+  by Ant Digital Technologies’ Phecda Lab
+</p>
 
 <p align="center">
   English | <a href="README_zh.md">简体中文</a>

@@ -1,4 +1,4 @@
-# Touch-AoE
+<h1 align="center"><img src="docs/touch-aoe-title.svg" alt="Touch-AoE" width="320"></h1>
 
 <h2 align="center">
   Touch-AoE：第一视角手部操作的触觉与几何联合建模
@@ -6,6 +6,10 @@
 
 <p align="center">
   Touch-AoE: Joint Tactile and Geometric Modeling of Egocentric Hand Manipulation
+</p>
+
+<p align="center">
+  蚂蚁数字科技 天玑实验室
 </p>
 
 <p align="center">
