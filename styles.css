@@ -177,7 +177,7 @@ html:has(.compact.chapters) .section{scroll-margin-top:62px}
 .hero video:not([controls]){cursor:pointer}
 @media (min-width:900px){
   .hero{height:var(--vh);min-height:650px;display:flex;flex-direction:column;padding-bottom:0}
-  .hero-inner{flex:0 0 auto;padding-top:clamp(45px,5.6vh,78px)}
+  .hero-inner{flex:0 0 auto;padding-top:clamp(54px,5.6vh,78px)}
   .hero h1{margin:.12em 0 .08em;font-size:clamp(54px,8.2vh,98px)}
   .hero .tagline{font-size:clamp(20px,2.5vh,24px);margin-bottom:10px}
   .hero .byline{line-height:1.38}
@@ -192,7 +192,6 @@ html:has(.compact.chapters) .section{scroll-margin-top:62px}
   .hero .frame{flex:none;width:100%;width:min(100%,250cqh);max-height:100%}
 }
 @media (min-width:900px) and (max-height:800px){
-  .hero .hero-inner{padding-top:34px}
   .hero .btn{padding:8px 16px}
   .hero .hero-affil li{grid-template-rows:22px auto;gap:4px}
   .hero .affil-mark{max-height:22px}
