@@ -1,0 +1,100 @@
+/* Share the homepage's .wrap, font stacks and section tint. */
+#scaling[data-video-wall] {
+  --teal:#116f71; --ink:#142638; --text:#526574; --rule:#d4dfe1;
+  --space:clamp(10px,1.65vh,18px);
+  color:var(--ink); display:grid; grid-template-columns:minmax(0,1fr);
+}
+#scaling[data-video-wall] button {font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+#scaling[data-video-wall] button:hover {color:var(--teal)}
+#scaling[data-video-wall] button:focus-visible {outline:3px solid #17a7a7;outline-offset:2px}
+#scaling[data-video-wall] svg {width:17px;height:17px;flex:none}
+#scaling[data-video-wall] .chapter, #scaling[data-video-wall] .guide, #scaling[data-video-wall] #motion, #scaling[data-video-wall] .summary, #scaling[data-video-wall] #fields {display:flex;align-items:center}
+#scaling[data-video-wall] .chapter, #scaling[data-video-wall] .guide {margin:0;flex-wrap:nowrap;justify-content:space-between;gap:12px 20px}
+#scaling[data-video-wall] #scaling-title, #scaling[data-video-wall] .chapter p {margin:0}
+#scaling[data-video-wall] #scaling-title {font:400 clamp(1.55rem,2.35vw,2rem)/1.14 var(--font-display);letter-spacing:-.033em;text-wrap:balance}
+#scaling[data-video-wall] em {color:var(--teal);font-variant-numeric:lining-nums}
+#scaling[data-video-wall] .chapter p {margin-top:8px;font-size:.92rem;line-height:1.5;color:var(--text);text-wrap:pretty}
+#scaling[data-video-wall] #motion {
+  flex:none;justify-content:center;gap:7px;min-width:98px;height:39px;
+  font:550 .82rem/1.4 var(--font-ui);border:1px solid #c6d6d8;border-radius:24px;
+  transition:background .2s,border-color .2s;
+}
+#scaling[data-video-wall] #motion svg {fill:var(--teal)}
+#scaling[data-video-wall] #motion:hover {border-color:#7cb2b1;background:white}
+#scaling[data-video-wall] #sources {
+  display:grid;grid-template-columns:repeat(3,1fr) 1.16fr;gap:16px;
+  margin:calc(1.2 * var(--space)) 0 var(--space);
+}
+#scaling[data-video-wall] #sources button {
+  position:relative;display:flex;align-items:baseline;gap:8px;padding:7px 0 10px;
+  font:550 .94rem/1.4 var(--font-ui);letter-spacing:-.02em;color:#566876;
+  border-bottom:2px solid var(--rule);white-space:nowrap;transition:color .2s;
+}
+#scaling[data-video-wall] #sources button::after {
+  content:"";position:absolute;inset:auto 0 -2px;height:2px;background:var(--teal);
+  transform:scaleX(0);transform-origin:left;
+}
+#scaling[data-video-wall] #sources button[aria-pressed=true]::after {transform:scaleX(var(--progress,.015))}
+#scaling[data-video-wall] #sources button[aria-pressed=true], #scaling[data-video-wall] #sources button:hover {color:var(--teal)}
+#scaling[data-video-wall] #sources button[aria-pressed=true] {border-color:#a7cfcd}
+#scaling[data-video-wall] #sources i {font:italic 1.03em var(--font-display);opacity:.8}
+#scaling[data-video-wall] #sources small {font-size:.74rem;font-weight:400;letter-spacing:0}
+#scaling[data-video-wall] #wall, #scaling[data-video-wall] #loading {grid-area:3/1;overflow:hidden;border-radius:10px}
+#scaling[data-video-wall] #wall {
+  position:relative;isolation:isolate;max-width:100%;justify-self:center;width:100%;
+  aspect-ratio:20/9;background:#e0ebec;box-shadow:0 10px 32px -20px #18334255;
+}
+#scaling[data-video-wall] video {width:100%;height:100%;position:absolute;opacity:0;pointer-events:none}
+#scaling[data-video-wall] canvas {position:absolute;inset:0;width:100%;height:100%}
+#scaling[data-video-wall] #reveal {will-change:clip-path}
+#scaling[data-video-wall] #beam {position:absolute;top:0;bottom:0;width:2px;left:0;background:white;box-shadow:0 0 4px 1px #a6fff4,0 0 18px 4px #21dbce99;will-change:transform}
+#scaling[data-video-wall] #beam::before {content:"";position:absolute;top:0;bottom:0;right:0;width:clamp(28px,5vw,88px);background:linear-gradient(90deg,transparent,#5fffe92e 85%,#ccfff940)}
+#scaling[data-video-wall] #loading {z-index:1;display:grid;place-content:center;background:#12263ad9;color:white;gap:12px}
+#scaling[data-video-wall] #loading button {text-decoration:underline}
+#scaling[data-video-wall] .guide {grid-area:4/1;margin-top:var(--space)}
+#scaling[data-video-wall] #fields {gap:6px}
+#scaling[data-video-wall] #fields button {color:var(--text);padding:7px 16px;border-radius:22px;font:500 .84rem/1.4 var(--font-ui);transition:background .2s,color .2s}
+#scaling[data-video-wall] #fields button:hover {background:#e2ecec}
+#scaling[data-video-wall] #fields button[aria-pressed=true] {color:#fff;background:#116d6f}
+#scaling[data-video-wall] .summary {gap:8px;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--text)}
+#scaling[data-video-wall] .summary svg {color:var(--teal);width:16px}
+#scaling[data-video-wall] .summary span+span::before {content:"·";margin-right:8px}
+@media (max-width:1040px) {
+  #scaling[data-video-wall] #sources small {display:none}
+  #scaling[data-video-wall] #sources {gap:10px}
+  #scaling[data-video-wall] #sources button {font-size:.88rem}
+}
+@media (max-width:760px) {
+  #scaling[data-video-wall] #sources {grid-template-columns:repeat(2,1fr);gap:4px 16px;margin:var(--space) 0}
+  #scaling[data-video-wall] #sources button {padding:5px 0}
+  #scaling[data-video-wall] .summary {display:none}
+  #scaling[data-video-wall] #fields {width:100%;justify-content:space-between;gap:0}
+  #scaling[data-video-wall] #fields button {font-size:clamp(11px,3.35vw,14px);padding:.7em .73em}
+  #scaling[data-video-wall] .chapter {gap:8px}
+  #scaling[data-video-wall] #motion {min-width:36px;height:36px}
+  #scaling[data-video-wall] #motion span {display:none}
+  #scaling[data-video-wall] .chapter p {font-size:13px;line-height:1.36}
+}
+@media (max-width:520px) {
+  #scaling[data-video-wall] {--space:9px}
+  #scaling[data-video-wall] #sources button {gap:5px;font-size:clamp(11px,3.36vw,14px)}
+  #scaling[data-video-wall] #scaling-title {font-size:clamp(18px,5.7vw,25px)}
+  #scaling[data-video-wall] .chapter p {font-size:12px; margin-top:5px}
+}
+@media (max-height:745px) {
+  #scaling[data-video-wall] {--space:9px}
+  #scaling[data-video-wall] #sources button {padding:4px 0 6px}
+}
+@media (max-height:620px) {
+  #scaling[data-video-wall] .chapter p {display:none}
+  #scaling[data-video-wall] #scaling-title {font-size:clamp(18px,4vw,24px)}
+  #scaling[data-video-wall] #sources {grid-template-columns:repeat(4,1fr);gap:8px}
+  #scaling[data-video-wall] #sources i, #scaling[data-video-wall] #sources small {display:none}
+  #scaling[data-video-wall] #sources button {font-size:12px}
+  #scaling[data-video-wall] {--space:6px}
+}
+@media (max-height:620px) and (max-width:600px) {
+  #scaling[data-video-wall] #sources {grid-template-columns:repeat(2,1fr);row-gap:1px}
+}
+/* The chapter itself already has 26–40 px of top padding. */
+body:has(.chapters.compact) #results #scaling[data-video-wall] {scroll-margin-top:34px}

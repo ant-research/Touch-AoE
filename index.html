@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch-AoE: Joint Tactile and Geometric Modeling of Egocentric Hand Manipulation</title>
+<meta name="description" content="FeelFormer predicts hand pose, surface interaction, contact and tactile response from egocentric video using the Ego Hand Interface.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assets/ehi/viewer.css">
+<link rel="stylesheet" href="assets/method/method.css">
+<link rel="stylesheet" href="assets/results/results.css">
+<link rel="stylesheet" href="assets/annotation-motion/wall.css">
+<link rel="stylesheet" href="assets/gt-capture/capture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">TOUCH<span>-</span>AoE</a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#ehi">EHI</a>
+    <a href="#benchmark">Benchmark</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#cite">Cite</a>
+  </nav>
+</header>
+
+<nav class="chapters" aria-label="Chapters" hidden>
+  <button class="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-links">
+    <span class="chapter-count" aria-hidden="true"></span>
+    <span class="chapter-name"></span>
+  </button>
+  <div class="chapter-links" id="chapter-links">
+    <a class="chapter-home" href="#top">Back to top</a>
+    <span class="chapter-marker" aria-hidden="true"></span>
+  </div>
+</nav>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="aura a1" aria-hidden="true"></div>
+  <div class="aura a2" aria-hidden="true"></div>
+  <div class="aura a3" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <svg width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="affiliation-mark-color" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -.8504 -2.8608 -.2888 0 4"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </svg>
+
+  <div class="hero-inner">
+    <p class="eyebrow"><span class="dot"></span> arXiv preprint · in preparation</p>
+    <h1><strong>Touch-AoE</strong></h1>
+    <p class="tagline">Joint Tactile and Geometric Modeling of Egocentric Hand Manipulation</p>
+
+    <p class="byline">
+      <span>Yifan Yang<sup>1,2,*</sup></span>
+      <span>Yanlin Jin<sup>1,*</sup></span>
+      <span>Bowen Yang<sup>1,*,†</sup></span>
+      <span>Yunliang Wang<sup>1</sup></span>
+      <span>Zishuo Li<sup>1</sup></span>
+      <span>Zhaowen Zhou<sup>1</sup></span>
+      <span>Changtao Miao<sup>1</sup></span>
+      <span>Zhao Zhang<sup>3</sup></span>
+      <span>Qun Zhang<sup>3</sup></span>
+      <span>Yingtian Xu<sup>4</sup></span>
+      <span>Bo Zhang<sup>1</sup></span>
+      <span>Zhe Li<sup>1</sup></span>
+      <span>Kai Zhu<sup>1,†</sup></span>
+    </p>
+    <ul class="hero-affil" aria-label="Author affiliations">
+      <li>
+        <span class="affil-brand">
+          <img class="affil-mark" src="assets/img/ant-head.png" alt="" width="192" height="219">
+          Phecda Lab
+        </span>
+        <span class="affil-name"><sup>1</sup> Ant Digital Technologies, Ant Group</span>
+      </li>
+      <li>
+        <img class="affil-mark affil-mark--paper" src="assets/img/affiliations/casia.jpg" alt="" width="238" height="236">
+        <span class="affil-name"><sup>2</sup> Institute of Automation,<br>Chinese Academy of Sciences</span>
+      </li>
+      <li>
+        <img class="affil-mark" src="assets/img/affiliations/chingmu.png" alt="" width="500" height="74">
+        <span class="affil-name"><sup>3</sup> CHINGMU Vision Technology</span>
+      </li>
+      <li>
+        <img class="affil-mark" src="assets/img/affiliations/tachin.png" alt="" width="157" height="120">
+        <span class="affil-name"><sup>4</sup> Tachin Technology</span>
+      </li>
+    </ul>
+    <p class="author-note"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Corresponding authors</span></p>
+
+    <div class="cta">
+      <!-- Paper：arXiv 橙红文档标 -->
+      <span class="btn" aria-disabled="true" title="Paper coming soon" style="cursor:default;opacity:.72">
+        <svg class="btn-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z" fill="none" stroke="#ff7a59" stroke-width="1.4"/><path d="M9.5 1.5V5H13" fill="none" stroke="#ff7a59" stroke-width="1.4"/><path d="M6 8h4M6 10.5h4" stroke="#ff7a59" stroke-width="1.3"/></svg>
+        Paper · Coming soon
+      </span>
+      <!-- Code：GitHub 章鱼猫（白） -->
+      <a class="btn" href="https://github.com/ant-research/Touch-AoE" target="_blank" rel="noopener noreferrer">
+        <svg class="btn-ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="#e8e6e1" d="M8 1.5a6.5 6.5 0 0 0-2.05 12.67c.33.06.45-.14.45-.31v-1.1c-1.66.36-2.01-.8-2.01-.8-.3-.76-.73-.96-.73-.96-.6-.4.04-.4.04-.4.66.05 1.01.68 1.01.68.59 1 1.54.71 1.92.55.06-.43.23-.72.42-.88-1.32-.15-2.71-.66-2.71-2.95 0-.65.23-1.18.61-1.62-.06-.15-.26-.76.06-1.59 0 0 .5-.16 1.63.62a5.6 5.6 0 0 1 2.97 0c1.13-.78 1.63-.62 1.63-.62.32.83.12 1.44.06 1.59.38.4.61.97.61 1.62 0 2.3-1.4 2.8-2.73 2.95.24.2.45.62.45 1.24v1.84c0 .17.12.38.46.31A6.5 6.5 0 0 0 8 1.5z"/></svg>
+        Code
+      </a>
+      <!-- Dataset：青绿数据库标 -->
+      <a class="btn" href="#touch-aoe-gt">
+        <svg class="btn-ic" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4.2" rx="5" ry="2.2" fill="none" stroke="#3ec6b8" stroke-width="1.4"/><path d="M3 4.2v7.6c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2V4.2M3 8c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2" fill="none" stroke="#3ec6b8" stroke-width="1.4"/></svg>
+        Dataset
+      </a>
+      <!-- BibTeX：琥珀引用标 -->
+      <a class="btn" href="#cite">
+        <svg class="btn-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4z" fill="none" stroke="#e8c547" stroke-width="1.4"/><path d="M6.2 11.2c-.8 0-1.4-.9-1.4-2.2s.6-2.2 1.4-2.2c.5 0 .9.3 1 .8M9.8 11.2c-.8 0-1.4-.9-1.4-2.2s.6-2.2 1.4-2.2c.5 0 .9.3 1 .8" fill="none" stroke="#e8c547" stroke-width="1.2" stroke-linecap="round"/></svg>
+        BibTeX
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-media">
+    <figure class="frame">
+      <video id="hero-teaser" controls playsinline preload="none" width="1920" height="768"
+             src="assets/teaser/compression-v6.4/1920.mp4" poster="assets/teaser/teaser-v6.4.webp"
+             data-mobile-src="assets/teaser/teaser-v5-mobile.mp4"
+             data-mobile-poster="assets/teaser/poster-transfer-mobile.webp"
+             aria-label="Touch-AoE project teaser">
+        <a href="assets/teaser/compression-v6.4/1920.mp4">Download the Touch-AoE teaser</a>
+      </video>
+      <button class="play" type="button" aria-label="Play Touch-AoE teaser" aria-controls="hero-teaser" hidden>
+        <span>Play teaser · <time datetime="PT132S">2:12</time></span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z"/></svg>
+      </button>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="overview" aria-labelledby="overview-title">
+  <div class="wrap">
+    <header class="ov-header reveal">
+      <div>
+        <p class="ov-kicker">Overview</p>
+        <h2 id="overview-title">Learning geometry and touch from video</h2>
+      </div>
+      <figure id="overview-figure">
+        <a class="figure-zoom" href="assets/img/arxiv-20261222/overview.webp">
+          <img hidden src="assets/img/arxiv-20261222/overview.webp" width="2570" height="1525"
+               alt="Data and benchmark, FeelFormer and paired learning, large-scale annotation and transfer to dexterous robot hands">
+          View Figure 1 <span aria-hidden="true">↗</span>
+        </a>
+        <figcaption hidden>Figure 1 · Touch-AoE from measured interactions to robot learning.</figcaption>
+      </figure>
+    </header>
+
+    <!-- The two supporting previews use Figure 1, in a 1500 by 890 coordinate system. -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs><image id="ov-source" href="assets/img/arxiv-20261222/overview.webp" width="1500" height="890" preserveAspectRatio="none"/></defs>
+    </svg>
+    <div class="ov-topics">
+      <article class="ov-topic ov-data" data-topic="data">
+        <button type="button" class="ov-toggle" aria-expanded="false" aria-controls="ov-panel-a">
+          <span class="ov-number">14 <i>+</i> 2</span>
+          <span class="ov-name">Public datasets + GT tracks</span>
+          <span class="ov-detail">31.65M public frames · 293 h</span>
+          <span class="ov-art">
+            <span class="ov-preview capture-grid">
+              <span class="capture-row">
+                <img src="assets/gt-capture/thumb/room.webp" alt="Optical motion capture cameras around the recording table">
+                <img src="assets/gt-capture/thumb/geometry-side.webp" alt="Recording a bare-hand grasp with optical motion capture">
+                <b>Geometry</b>
+              </span>
+              <span class="capture-row">
+                <img src="assets/gt-capture/thumb/kit.webp" alt="Stereo headset and tactile gloves">
+                <img src="assets/gt-capture/thumb/interaction.webp" alt="Recording a grasp with sensor gloves">
+                <b>Tactile</b>
+              </span>
+            </span>
+            <span class="ov-panel" id="ov-panel-a" aria-hidden="true">
+              <img src="assets/img/arxiv-20261222/panel-data.webp" alt="Figure 1C. Nine geometry sources and six touch sources, including TachinGlove EMF.">
+              <img src="assets/img/arxiv-20261222/panel-gt.webp" alt="Touch-AoE GT. Independent evaluation with optical motion capture and tactile gloves.">
+            </span>
+          </span>
+        </button>
+        <a href="#benchmark" aria-label="Data and benchmark"><span><span class="ov-prefix">Data &amp; </span>benchmark</span> <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="ov-topic ov-interface" data-topic="interface">
+        <button type="button" class="ov-toggle" aria-expanded="false" aria-controls="ov-panel-bc">
+          <span class="ov-number">EHI</span>
+          <span class="ov-name">Ego Hand Interface</span>
+          <span class="ov-detail">Pose · SIF · Contact · Response</span>
+          <span class="ov-art">
+            <span class="ov-preview">
+              <video muted playsinline loop preload="none" poster="assets/img/overview/grasp.webp"
+                     src="assets/img/overview/grasp.mp4" aria-label="Illustration of two hands approaching a sphere"></video>
+            </span>
+            <span class="ov-panel" id="ov-panel-bc" aria-hidden="true">
+              <img src="assets/img/arxiv-20261222/panel-model.webp" alt="Figure 1B. FeelFormer’s shared video encoder takes RGB and camera intrinsics. Four heads predict pose, SIF, contact and response for the same frame.">
+              <span aria-hidden="true"></span>
+              <img src="assets/img/arxiv-20261222/panel-interface.webp" alt="Figure 1A. SIF points to the surface, contact records touch, and response describes relative intensity.">
+            </span>
+          </span>
+        </button>
+        <a href="#ehi">Explore EHI <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="ov-topic ov-labels" data-topic="labels">
+        <button type="button" class="ov-toggle" aria-expanded="false" aria-controls="ov-panel-e">
+          <span class="ov-number">2,000 <i>h</i></span>
+          <span class="ov-name">FeelFormer <span>Annotations</span></span>
+          <span class="ov-detail">4 ego video sources · ≈ 500 h each</span>
+          <span class="ov-art">
+            <span class="ov-preview">
+              <img src="assets/img/overview/egodex.webp" alt="EgoDex predictions">
+              <img src="assets/img/overview/open-aoe.webp" alt="Open-AoE predictions">
+              <img src="assets/img/overview/humancoin.webp" alt="HumanCOIN predictions">
+              <img src="assets/img/overview/human-1m.webp" alt="NVIDIA Human-1M predictions">
+            </span>
+            <span class="ov-panel" id="ov-panel-e" aria-hidden="true">
+              <img src="assets/img/arxiv-20261222/panel-annotations.webp" alt="Figure 1E. About 500 hours each from EgoDex, Open-AoE, HumanCOIN L1 and the public subset of NVIDIA Human-1M.">
+            </span>
+          </span>
+        </button>
+        <a href="#scaling" aria-label="Explore FeelFormer Annotations"><span><span class="ov-prefix">Explore </span>labels</span> <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+
+    <div class="ov-bridges">
+      <a href="#method">
+        <svg viewBox="0 0 341 132" aria-hidden="true">
+          <svg x="0" y="0" width="341" height="54" viewBox="450 210 595 79" preserveAspectRatio="xMidYMid slice"><use href="#ov-source"/></svg>
+          <svg x="0" y="58" width="341" height="74" viewBox="1128 174 341 74"><use href="#ov-source"/></svg>
+        </svg>
+        <span><small>Method</small>FeelFormer &amp; bidirectional pairing</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a href="#scaling-curve">
+        <svg viewBox="785 718 390 151" aria-hidden="true"><use href="#ov-source"/></svg>
+        <span><small>Robot transfer</small>Lower pose and tactile errors</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="ehi" aria-labelledby="ehi-title">
+  <div class="wrap">
+    <header class="sec-head ehi-heading reveal">
+      <div>
+        <h2 id="ehi-title">Ego Hand Interface</h2>
+        <p class="sub">Follow one point on the hand from approach to release.</p>
+      </div>
+      <div class="ehi-modes" role="group" aria-label="EHI visualization" hidden>
+        <button type="button" aria-pressed="true" data-mode="grasp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+          Interaction
+        </button>
+        <button type="button" aria-pressed="false" data-mode="ego">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></svg>
+          Ego to EHI
+        </button>
+      </div>
+    </header>
+
+    <div class="ehi-grid">
+      <div class="ehi-input" hidden>
+        <video muted playsinline loop preload="none" width="384" height="216" aria-label="Open-AoE input video"></video>
+        <span>Open-AoE · RGB</span>
+      </div>
+      <figure class="fig ehi-paper">
+        <a class="figure-zoom" href="assets/img/arxiv-20261222/ego-hand-interface.webp">
+          <img src="assets/img/arxiv-20261222/ego-hand-interface.webp" width="1488" height="1116" alt="EHI supervision, four shared hand-surface fields and the manipulation cycle" loading="lazy">
+          <span hidden>View paper figure 2 ↗</span>
+        </a>
+        <figcaption>Geometry supervises pose, SIF and contact. Tactile measurements supervise contact and relative response.</figcaption>
+      </figure>
+      <dl class="ehi-fields">
+        <div class="ehi-field ehi-field--pose">
+          <dt><span class="ehi-symbol">P</span> Hand pose</dt>
+          <dd>21 joints and 778 vertices per hand.</dd>
+        </div>
+        <div class="ehi-field ehi-field--sif">
+          <dt><span class="ehi-symbol">S</span> Surface interaction field (SIF)</dt>
+          <dd>Direction and distance to the nearest object surface.</dd>
+        </div>
+        <div class="ehi-field ehi-field--contact">
+          <dt><span class="ehi-symbol">C</span> Contact</dt>
+          <dd>Where the hand touches the object.</dd>
+        </div>
+        <div class="ehi-field ehi-field--response">
+          <dt><span class="ehi-symbol">R</span> Relative response</dt>
+          <dd>Normalized tactile intensity (0–1).</dd>
+        </div>
+      </dl>
+      <div class="ehi-stage" hidden>
+        <canvas tabindex="0" aria-label="3D hand model. Drag or use arrow keys to rotate. Select a point on a hand to trace its signals."></canvas>
+        <div class="ehi-stat"><span></span><strong></strong></div>
+        <div class="ehi-tools">
+          <button type="button" data-camera="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" data-camera="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          <button type="button" data-camera="reset" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
+        </div>
+        <div class="ehi-pin" hidden>
+          <strong></strong><small></small>
+          <svg viewBox="0 0 180 42" fill="none" stroke-width="1.6" aria-hidden="true">
+            <path d="M0 3H180M0 32H180" stroke="#859ab558" stroke-width="1"/>
+            <path class="response-trace" stroke="#ff7455"/>
+            <path class="contact-trace" stroke="#ffbf64" stroke-width="3"/>
+            <path class="trace-time" d="M0 0V42" stroke="white"/>
+          </svg>
+        </div>
+        <span class="ehi-point" hidden></span>
+        <svg class="ehi-leader" aria-hidden="true" hidden><path/></svg>
+        <aside class="ehi-detail" aria-label="Selected hand detail" hidden>
+          <div class="ehi-lens">
+            <canvas width="480" height="480" aria-hidden="true"></canvas>
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <path class="gap-arrow"/>
+              <circle class="gap-end" cx="100" cy="100" r="3.5"/>
+              <circle class="gap-start" cx="100" cy="100" r="4"/>
+            </svg>
+          </div>
+          <div class="ehi-readout">
+            <button type="button" class="ehi-vertex" title="Return to the index fingertip"></button>
+            <strong></strong>
+            <p></p>
+          </div>
+        </aside>
+        <p class="ehi-guide">Drag to rotate · Select a vertex to trace touch</p>
+      </div>
+      <div class="ehi-player" hidden>
+        <div class="ehi-caption"><span></span><p></p></div>
+        <div class="ehi-transport">
+          <button type="button" class="ehi-play" aria-label="Play interaction">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg>
+          </button>
+          <div class="ehi-track">
+            <div class="ehi-phases">
+              <button type="button">Approach</button>
+              <button type="button">Contact</button>
+              <button type="button">Load</button>
+              <button type="button">Release</button>
+            </div>
+            <div class="ehi-traces" hidden></div>
+            <input type="range" min="0" max="10000" value="6200" aria-label="EHI timeline">
+          </div>
+          <div class="ehi-time"><span></span><button type="button" title="Playback speed">1×</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="ehi-status" role="status"></p>
+  </div>
+</section>
+
+<section class="section" id="benchmark" aria-labelledby="benchmark-title">
+  <div class="wrap">
+    <header class="sec-head bm-heading reveal">
+      <div>
+        <h2 id="benchmark-title">Data &amp; Benchmark</h2>
+        <p class="sub">Select an EHI field to explore the 14 public datasets in Table III. Figures 1 and 4 also include TachinGlove EMF for training.</p>
+      </div>
+      <figure>
+        <a class="figure-zoom" href="assets/img/arxiv-20261222/data-and-benchmark.webp">
+          <img hidden src="assets/img/arxiv-20261222/data-and-benchmark.webp" alt="Public geometry and tactile sources, capture systems and synchronized ground truth">
+          View Figure 4 <span aria-hidden="true">↗</span>
+        </a>
+        <figcaption hidden>Figure 4 · Public supervision and the two independent Touch-AoE GT tracks.</figcaption>
+      </figure>
+    </header>
+
+    <div class="bm-flow" role="group" aria-label="Public dataset coverage">
+      <svg class="bm-paths" aria-hidden="true"></svg>
+      <div class="bm-sources bench-track--geometry" data-track="geometry">
+        <h4>Geometry <small>09</small></h4>
+        <p>10.1% of frames</p>
+        <div class="bm-rows" aria-label="Geometry sources" role="group">
+          <button type="button" data-source="arctic" aria-pressed="true" aria-label="ARCTIC, 1.5 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>ARCTIC</span><em>1.5 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="h2o" aria-pressed="false" aria-label="H2O, 1.1 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>H2O</span><em>1.1 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="hocap" aria-pressed="false" aria-label="HO-Cap, 0.6 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>HO-Cap</span><em>0.6 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="hoi4d" aria-pressed="false" aria-label="HOI4D, 1.0 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>HOI4D</span><em>1.0 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="hot3d" aria-pressed="false" aria-label="HOT3D, 9.0 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>HOT3D</span><em>9.0 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="hrdexdb" aria-pressed="false" aria-label="HRDexDB, 0.9 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>HRDexDB</span><em>0.9 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="show3d" aria-pressed="false" aria-label="SHOW3D, 3.3 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>SHOW3D</span><em>3.3 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="taco" aria-pressed="false" aria-label="TACO, 3.2 hours, pose, SIF and geometric contact, training and in-domain splits">
+            <span>TACO</span><em>3.2 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="oakink2" aria-pressed="false" aria-label="OakInk2, 9.1 hours, pose, SIF and geometric contact, held-out test" data-ood>
+            <span>OakInk2</span><em>9.1 h</em><i aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div class="bm-core">
+        <dl class="bm-total">
+          <div><dt>Public datasets</dt><dd>14</dd></div>
+          <div><dt>Frames</dt><dd>31.65M</dd></div>
+          <div><dt>Hours</dt><dd>293</dd></div>
+        </dl>
+        <div class="bm-fields" role="group" aria-label="Highlight sources by EHI field">
+          <button type="button" data-field="pose" data-from="geometry" aria-pressed="false"><b>P</b>Pose</button>
+          <button type="button" data-field="sif" data-from="geometry" aria-pressed="false"><b>S</b>SIF</button>
+          <button type="button" data-field="contact" data-from="geometry tactile" aria-pressed="false"><b>C</b>Contact</button>
+          <button type="button" data-field="response" data-from="tactile" aria-pressed="false"><b>R</b>Response</button>
+        </div>
+        <div class="bm-split"><span>12 in-domain</span><span>2 held out (OOD)</span></div>
+      </div>
+      <div class="bm-sources bench-track--tactile" data-track="tactile">
+        <h4>Tactile <small>05</small></h4>
+        <p>89.9% of frames</p>
+        <div class="bm-rows" aria-label="Tactile sources" role="group">
+          <button type="button" data-source="humantouch" aria-pressed="true" aria-label="HumanTouch, 115.6 hours, tactile contact and relative response, training and in-domain splits">
+            <span>HumanTouch</span><em>115.6 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="touchscale" aria-pressed="false" aria-label="TouchScale, 90.6 hours, tactile contact and relative response, training and in-domain splits">
+            <span>TouchScale</span><em>90.6 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="egotac_sc" aria-pressed="false" aria-label="EgoTac-SC, 34.5 hours, tactile contact and relative response, training and in-domain splits">
+            <span>EgoTac-SC</span><em>34.5 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="egotouch" aria-pressed="false" aria-label="EgoTouch, 19.8 hours, tactile contact and relative response, training and in-domain splits">
+            <span>EgoTouch</span><em>19.8 h</em><i aria-hidden="true"></i>
+          </button>
+          <button type="button" data-source="opentouch" aria-pressed="false" aria-label="OpenTouch, 2.8 hours, tactile contact and relative response, held-out test" data-ood>
+            <span>OpenTouch</span><em>2.8 h</em><i aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bm-examples">
+      <div class="bm-slot bench-track--geometry" data-track="geometry"></div>
+      <div class="bm-slot bench-track--tactile" data-track="tactile"></div>
+    </div>
+    <template id="bm-player">
+      <section class="bm-view">
+        <header>
+          <label class="bm-picker">
+            <span></span>
+            <select></select>
+          </label>
+          <div class="bm-switch" role="group" aria-label="Displayed layer">
+            <button type="button" data-layer="pair">Compare</button>
+            <button type="button" data-layer="0">Pose + SIF</button>
+            <button type="button" data-layer="1">Input</button>
+            <button type="button" data-layer="2">Contact</button>
+          </div>
+        </header>
+        <div class="bm-stage">
+          <div class="bm-screen">
+            <div class="bm-labels" hidden><span></span><span></span></div>
+            <button type="button" class="bm-frame" aria-label="Play example">
+              <video muted loop playsinline preload="auto" disablepictureinpicture
+                     aria-label="Synchronized EHI labels"></video>
+              <canvas width="1280" height="360" aria-hidden="true" hidden></canvas>
+            </button>
+          </div>
+          <div class="bm-controls">
+            <button type="button" class="bm-play" aria-label="Play example">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M4 2.2 14 8 4 13.8Z"/><path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z"/>
+              </svg>
+            </button>
+            <div class="bm-trace">
+              <div><span>Contact / valid vertices</span><span class="bm-value"></span></div>
+              <svg viewBox="0 0 500 30" preserveAspectRatio="none" aria-hidden="true">
+                <path/><path/><line y1="0" y2="30" stroke-width="2"/>
+              </svg>
+              <input type="range" min="0" value="0" step="1" aria-label="Scrub through the example" title="Contact vertex count over time, scaled to this example">
+            </div>
+            <button class="bm-zoom" type="button" aria-label="Enlarge example" title="Enlarge example">
+              <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true">
+                <path d="M1 6V1h5m4 0h5v5M1 10v5h5m4 0h5v-5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="bm-key"></div>
+        <p class="bm-caption"></p>
+      </section>
+    </template>
+    <dialog class="bm-dialog" aria-label="Expanded dataset example"></dialog>
+
+    <section class="bench-tracks" id="touch-aoe-gt" aria-labelledby="bench-gallery-title">
+      <header class="bm-summary">
+        <h3 id="bench-gallery-title">Touch-AoE GT</h3>
+        <div class="dataset-links" role="group" aria-label="Touch-AoE GT on dataset platforms">
+          <a href="https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE" target="_blank" rel="noopener noreferrer" aria-label="Touch-AoE GT on ModelScope">ModelScope <span aria-hidden="true">↗</span></a>
+          <a href="https://huggingface.co/datasets/inclusionAI/Touch-AoE" target="_blank" rel="noopener noreferrer" aria-label="Touch-AoE GT on Hugging Face">Hugging Face <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>
+          <span>Independent evaluation</span>
+          <span><strong>24.00</strong> hours</span>
+          <span><strong>645</strong> recordings</span>
+          <span><strong>2,592,053</strong> stereo pairs</span>
+        </p>
+      </header>
+
+      <figure class="bench-example bench-track--geometry reveal">
+        <figcaption>
+          <div class="bench-capture">
+            <img loading="lazy" src="assets/gt-capture/thumb/geometry-side.webp" alt="Side view of the optical cameras tracking a hand and a box">
+            <div>
+              <h4>Geometry</h4>
+              <p>Stereo + optical mocap</p>
+            </div>
+          </div>
+          <dl class="bench-stats">
+            <div><dt>Hours</dt><dd>11.81</dd></div>
+            <div><dt>Recordings</dt><dd>239</dd></div>
+            <div><dt>Frames</dt><dd id="geometry-frames">1,275,765</dd></div>
+          </dl>
+          <div class="capture-sequence">
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · Optical capture area">
+              <img class="room" loading="lazy" src="assets/gt-capture/thumb/room.webp" data-full="assets/gt-capture/full/room.jpg" alt="Optical capture area">
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · AprilGrid calibration target">
+              <img class="board" loading="lazy" src="assets/gt-capture/thumb/board.webp" data-full="assets/gt-capture/full/board.jpg" alt="AprilGrid calibration target">
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · Reflective markers on both hands and the object">
+              <img class="markers" loading="lazy" src="assets/gt-capture/thumb/markers.webp" data-full="assets/gt-capture/full/markers.jpg" alt="Reflective markers on both hands and the object">
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · Recording hand and object movement">
+              <img class="tracking" loading="lazy" src="assets/gt-capture/thumb/tracking.webp" data-full="assets/gt-capture/full/tracking.jpg" alt="Recording hand and object movement">
+            </button>
+          </div>
+          <label class="bench-clip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" stroke-linejoin="round"/>
+            </svg>
+            <select aria-label="Geometry benchmark clip" aria-controls="bench-geometry-video" disabled>
+              <option value="geometry-figurines">Dinosaur and tiger figurines</option>
+              <option value="geometry-power-bank">Power bank and toy</option>
+            </select>
+          </label>
+        </figcaption>
+        <div class="bench-media">
+          <video id="bench-geometry-video" controls muted playsinline preload="none" width="1024" height="320"
+                 src="assets/video/benchmark/geometry-figurines.mp4"
+                 poster="assets/video/benchmark/geometry-figurines.jpg"
+                 aria-label="Geometry benchmark visualization" aria-describedby="bench-geometry-caption"></video>
+          <button class="play" type="button" aria-label="Play geometry benchmark clip" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z"/></svg>
+          </button>
+        </div>
+        <p hidden id="bench-geometry-caption">Left-camera RGB · SIF and geometric contact reference</p>
+      </figure>
+
+      <figure class="bench-example bench-track--tactile reveal">
+        <figcaption>
+          <div class="bench-capture">
+            <img loading="lazy" src="assets/gt-capture/thumb/tactile-front.webp" alt="Front view of the stereo headset and instrumented gloves during capture">
+            <div>
+              <h4>Tactile</h4>
+              <p>Stereo + tactile gloves</p>
+            </div>
+          </div>
+          <dl class="bench-stats">
+            <div><dt>Hours</dt><dd>12.19</dd></div>
+            <div><dt>Recordings</dt><dd>406</dd></div>
+            <div><dt>Frames</dt><dd id="tactile-frames">1,316,288</dd></div>
+          </dl>
+          <div class="capture-sequence">
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · Stereo headset, tactile gloves and wrist units">
+              <img class="kit" loading="lazy" src="assets/gt-capture/thumb/kit.webp" data-full="assets/gt-capture/full/kit.png" alt="Stereo headset, tactile gloves and wrist units">
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · Preparing the gloves and headset">
+              <img class="ready" loading="lazy" src="assets/gt-capture/thumb/ready.webp" data-full="assets/gt-capture/full/ready.png" alt="Preparing the gloves and headset">
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · Recording a grasp">
+              <img class="interaction" loading="lazy" src="assets/gt-capture/thumb/interaction.webp" data-full="assets/gt-capture/full/interaction.png" alt="Recording a grasp">
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge photo · Tableware, food containers, toys and tools">
+              <img class="objects" loading="lazy" src="assets/gt-capture/thumb/objects.webp" data-full="assets/gt-capture/full/objects.jpg" alt="Tableware, food containers, toys and tools">
+            </button>
+          </div>
+          <label class="bench-clip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" stroke-linejoin="round"/>
+            </svg>
+            <select aria-label="Tactile benchmark clip" aria-controls="bench-tactile-video" disabled>
+              <option value="tactile-stacking-cups">Stacking cups</option>
+              <option value="tactile-container-and-blocks">Container and blocks</option>
+            </select>
+          </label>
+        </figcaption>
+        <div class="bench-media">
+          <video id="bench-tactile-video" controls muted playsinline preload="none" width="1024" height="320"
+                 src="assets/video/benchmark/tactile-stacking-cups.mp4"
+                 poster="assets/video/benchmark/tactile-stacking-cups.jpg"
+                 aria-label="Tactile benchmark visualization" aria-describedby="bench-tactile-caption"></video>
+          <button class="play" type="button" aria-label="Play tactile benchmark clip" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z"/></svg>
+          </button>
+        </div>
+        <p hidden id="bench-tactile-caption">Left-camera RGB · Measured contact and relative response</p>
+      </figure>
+
+    </section>
+  </div>
+</section>
+
+<section class="section" id="method" aria-labelledby="method-title">
+  <div class="wrap">
+    <header class="sec-head bm-heading reveal">
+      <div>
+        <h2 id="method-title">Method</h2>
+        <p class="sub">Learning from geometry and touch</p>
+      </div>
+      <figure>
+        <a class="figure-zoom" href="assets/img/arxiv-20261222/feelformer.webp">
+          <img hidden src="assets/img/arxiv-20261222/feelformer.webp" alt="FeelFormer, bidirectional appearance editing and contact-supervised feature contrast">
+          View Figure 3 <span aria-hidden="true">↗</span>
+        </a>
+        <figcaption hidden>Figure 3 · FeelFormer and paired learning.</figcaption>
+      </figure>
+    </header>
+
+    <section class="predictor reveal" aria-labelledby="predictor-title">
+      <h3 class="method-title" id="predictor-title">FeelFormer</h3>
+      <div class="architecture">
+        <svg class="model-links" aria-hidden="true"></svg>
+        <button type="button" class="rgb-window" aria-expanded="false" aria-label="Inspect four consecutive RGB frames">
+          <span class="frame-stack" aria-hidden="true">
+            <span><i>t − 3</i></span><span><i>t − 2</i></span><span><i>t − 1</i></span><span><i>t</i></span>
+          </span>
+          <span>4 RGB frames <b aria-hidden="true">⤢</b></span>
+        </button>
+        <button type="button" class="camera-input" aria-pressed="false" data-explain="When calibration is available, K maps image patches to rays in camera space.">
+          <svg viewBox="0 0 116 53" aria-hidden="true">
+            <path d="M10 27 79 3 107 13 107 44 79 34Z" fill="#12807812"/>
+            <path class="rays" d="M10 27 79 3M10 27 107 13M10 27 107 44M10 27 79 34"/>
+            <path d="M79 3 107 13V44L79 34Z M93 8V39M79 18.5 107 28.5"/>
+            <path class="ray" d="M10 27 93 23.5"/>
+            <circle cx="10" cy="27" r="3"/><circle cx="93" cy="23.5" r="2.7"/>
+          </svg>
+          <span>Intrinsics <em>K</em> <small>optional</small></span>
+        </button>
+        <div class="encoder visual-encoder"><strong>V-JEPA 2.1</strong><small>ViT-B/16</small></div>
+        <div class="encoder calibration"><strong>Calibration</strong><small>MLP</small></div>
+        <div class="temporal">
+          <div class="token-layers" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <strong>Shared temporal <br>attention</strong>
+        </div>
+        <div class="decoder geometry">Geometry <br>decoder</div>
+        <div class="decoder surface">Surface <br>decoder</div>
+        <div class="outputs geometry">
+          <button type="button" class="ehi-field--pose" aria-pressed="false" data-explain="Geometry queries estimate MANO pose, shape and translation for both hands."><i class="ehi-symbol">P</i>Hand pose</button>
+          <button type="button" class="ehi-field--sif" aria-pressed="false" data-explain="Each SIF vector points from a hand anchor to a predicted surface endpoint."><i class="ehi-symbol">S</i>SIF</button>
+        </div>
+        <div class="outputs surface">
+          <button type="button" class="ehi-field--contact" aria-pressed="false" data-explain="One contact field on the hand mesh learns from both geometry and tactile measurements."><i class="ehi-symbol">C</i>Contact</button>
+          <button type="button" class="ehi-field--response" aria-pressed="false" data-explain="A separate head learns relative tactile response wherever glove measurements are available."><i class="ehi-symbol">R</i>Response</button>
+        </div>
+      </div>
+      <p class="model-note" aria-live="polite">FeelFormer estimates all four EHI fields for both hands. Select a field to trace its path.</p>
+    </section>
+
+    <section class="pair-grid" id="pairing-demos" aria-labelledby="pairing-demos-title">
+      <div class="pair-intro reveal">
+        <h3 class="method-title" id="pairing-demos-title">Bidirectional appearance pairing</h3>
+        <p>Drag the divider to change hand appearance. Both views keep the same frame indices and labels.</p>
+        <details class="edit-info">
+          <summary>How it works</summary>
+          <div>
+            <p><b>Hand2Glove</b> A hand mask and a reference glove guide MiniMax H3 editing on the original RGB frames.</p>
+            <p><b>Glove2Hand</b> H3 uses the glove video as a reference to remove the glove while preserving the grasp and object motion.</p>
+          </div>
+        </details>
+      </div>
+      <figure class="pair-item pair-item--hand2glove reveal">
+        <figcaption>
+          <b>Hand2Glove</b>
+          <label class="pair-task">
+            <select aria-label="Hand2Glove task">
+              <option value="notebook"
+                      data-original="assets/video/method/hand2glove/notebook/source.mp4"
+                      data-egotac-sc="assets/video/method/hand2glove/notebook/edited.mp4"
+                      data-egotouch="assets/video/method/hand2glove/notebook/egotouch.mp4"
+                      data-humantouch="assets/video/method/hand2glove/notebook/humantouch.mp4"
+                      data-tachin-orange="assets/video/method/hand2glove/notebook/tachin-orange.mp4">Flip a book</option>
+              <option value="espresso"
+                      data-original="assets/video/method/hand2glove/espresso/source.mp4"
+                      data-egotac-sc="assets/video/method/hand2glove/espresso/egotac-sc.mp4"
+                      data-egotouch="assets/video/method/hand2glove/espresso/egotouch.mp4"
+                      data-humantouch="assets/video/method/hand2glove/espresso/humantouch.mp4"
+                      data-tachin-orange="assets/video/method/hand2glove/espresso/edited.mp4">Use espresso machine</option>
+              <option value="scissors"
+                      data-original="assets/video/method/hand2glove/scissors/source.mp4"
+                      data-egotac-sc="assets/video/method/hand2glove/scissors/egotac-sc.mp4"
+                      data-egotouch="assets/video/method/hand2glove/scissors/egotouch.mp4"
+                      data-humantouch="assets/video/method/hand2glove/scissors/edited.mp4"
+                      data-tachin-orange="assets/video/method/hand2glove/scissors/tachin-orange.mp4">Use scissors</option>
+            </select>
+          </label>
+        </figcaption>
+        <div class="hand2glove-stage">
+          <div class="glove-choices" role="group" aria-label="Glove type">
+            <button type="button" class="glove-choice" data-glove="egotac-sc" aria-pressed="true">
+              <img src="assets/img/hand2glove/egotac-sc.png" alt="">
+              <span>EgoTAC-SC</span>
+            </button>
+            <button type="button" class="glove-choice" data-glove="egotouch" aria-pressed="false">
+              <img src="assets/img/hand2glove/egotouch.png" alt="">
+              <span>EgoTouch</span>
+            </button>
+            <button type="button" class="glove-choice" data-glove="humantouch" aria-pressed="false">
+              <img src="assets/img/hand2glove/humantouch.png" alt="">
+              <span>HumanTouch</span>
+            </button>
+            <button type="button" class="glove-choice" data-glove="tachin-orange" aria-pressed="false">
+              <img src="assets/img/hand2glove/tachin-orange.png" alt="">
+              <span>TaCHIn Orange</span>
+            </button>
+          </div>
+          <div class="pair-player">
+            <div class="compare compare--video compare--empty" id="cmp-hand2glove" style="--p:52%">
+              <div class="cmp-pane cmp-base">
+                <video muted playsinline preload="metadata" poster="assets/img/hand2glove-notebook-source.webp" aria-hidden="true"></video>
+              </div>
+              <div class="cmp-pane cmp-ours">
+                <video muted playsinline preload="metadata" poster="assets/img/hand2glove-notebook-edited.webp" aria-hidden="true"></video>
+              </div>
+              <span class="chip cmp-label cmp-label--left">Original · bare hand</span>
+              <span class="chip cmp-label cmp-label--edited cmp-label--right">Edited · glove</span>
+              <div class="cmp-line" aria-hidden="true"><span>⇄</span></div>
+              <input type="range" min="0" max="100" value="52" step="1" aria-label="Compare Hand2Glove views" disabled>
+              <p class="pair-empty" role="status" hidden></p>
+            </div>
+            <div class="pair-controls">
+              <button class="pair-play" type="button" aria-label="Play Hand2Glove comparison" disabled></button>
+              <input type="range" min="0" max="0" value="0" step="any" aria-label="Seek both Hand2Glove videos" disabled>
+              <span class="pair-time" aria-hidden="true">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="pair-labels"><span>Geometry labels</span><strong><i>P</i> Hand pose <i>S</i> SIF <i>C</i> Contact</strong></div>
+      </figure>
+
+      <figure class="pair-item reveal" style="--d:80ms">
+        <figcaption>
+          <b>Glove2Hand</b>
+          <label class="pair-task">
+            <select aria-label="Glove2Hand task">
+              <option value="spray-bottle-nozzle"
+                      data-original="assets/video/method/glove2hand/spray-bottle-nozzle/source.mp4"
+                      data-edited="assets/video/method/glove2hand/spray-bottle-nozzle/seam.mp4">Unscrew the spray-bottle nozzle</option>
+              <option value="test-tube-clamp"
+                      data-original="assets/video/method/glove2hand/test-tube-clamp/source.mp4"
+                      data-edited="assets/video/method/glove2hand/test-tube-clamp/seam.mp4">Place a test tube in the rack</option>
+              <option value="e27-bulb"
+                      data-original="assets/video/method/glove2hand/e27-bulb/source.mp4"
+                      data-edited="assets/video/method/glove2hand/e27-bulb/seam.mp4">Screw in an E27 bulb</option>
+            </select>
+          </label>
+        </figcaption>
+        <div class="pair-player">
+          <div class="compare compare--video compare--empty" id="cmp-glove2hand" style="--p:48%">
+            <div class="cmp-pane cmp-base">
+              <video muted playsinline preload="metadata" aria-hidden="true"></video>
+            </div>
+            <div class="cmp-pane cmp-ours">
+              <video muted playsinline preload="metadata" aria-hidden="true"></video>
+            </div>
+            <span class="chip cmp-label cmp-label--left">Original · glove</span>
+            <span class="chip cmp-label cmp-label--edited cmp-label--right">Edited · bare hand</span>
+            <div class="cmp-line" aria-hidden="true"><span>⇄</span></div>
+            <input type="range" min="0" max="100" value="48" step="1" aria-label="Compare Glove2Hand views" disabled>
+            <p class="pair-empty" role="status" hidden></p>
+          </div>
+          <div class="pair-controls">
+            <button class="pair-play" type="button" aria-label="Play Glove2Hand comparison" disabled></button>
+            <input type="range" min="0" max="0" value="0" step="any" aria-label="Seek both Glove2Hand videos" disabled>
+            <span class="pair-time" aria-hidden="true">—</span>
+          </div>
+        </div>
+        <div class="pair-labels"><span>Tactile labels</span><strong><i>C</i> Contact <i>R</i> Response</strong></div>
+      </figure>
+      <div class="pair-bridge reveal" aria-hidden="true">
+        <svg viewBox="0 0 1000 32" preserveAspectRatio="none"><path d="M242 0C242 28 444 0 500 32"/><path d="M758 0C758 28 556 0 500 32"/></svg>
+        <span>FeelFormer</span>
+      </div>
+    </section>
+
+    <section class="contrast-demo" id="contact-contrast" aria-labelledby="contrast-title">
+      <h3 class="method-title" id="contrast-title">Contact-supervised contrastive learning</h3>
+      <p>Trace each left index fingertip into the shared feature space.</p>
+      <div class="contrast-stage" data-rule="contact">
+        <div class="contrast-views">
+          <div class="matched-views">
+            <div class="view-relation">Same frame · Hand2Glove</div>
+            <figure class="reference" data-sample="A">
+              <button class="finger-crop" type="button" aria-label="Trace A: bare finger touching the machine">
+                <img src="assets/method/espresso-source.webp" width="512" height="288" alt="A bare left index fingertip rests on the coffee machine." loading="lazy">
+                <i></i>
+              </button>
+              <figcaption><b>A</b> Bare hand <em>Touching</em></figcaption>
+            </figure>
+            <figure class="paired" data-sample="B">
+              <button class="finger-crop" type="button" aria-label="Trace B: gloved finger touching the machine">
+                <img src="assets/method/espresso-egotac-sc.webp" width="512" height="288" alt="A glove is added to the same frame. The fingertip stays on the machine." loading="lazy">
+                <i></i>
+              </button>
+              <figcaption><b>B</b> Edited glove <em>Touching</em></figcaption>
+            </figure>
+          </div>
+          <div class="separate-view">
+            <div class="view-relation">Different recording</div>
+            <figure class="other" data-sample="C">
+              <button class="finger-crop" type="button" aria-label="Trace C: bare finger above the book">
+                <img src="assets/method/notebook-source.webp" width="512" height="288" alt="A bare left index fingertip reaches toward a book without touching it." loading="lazy">
+                <i></i>
+              </button>
+              <figcaption><b>C</b> Bare hand <em>No contact</em></figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="feature-space">
+          <canvas class="feature-field" aria-hidden="true"></canvas>
+          <button type="button" class="feature-point" aria-label="Locate A in the bare hand image">A</button>
+          <button type="button" class="feature-point" aria-label="Locate B in the edited glove image">B</button>
+          <button type="button" class="feature-point" aria-label="Locate C in the second recording">C</button>
+          <span class="force-label closer">Same contact</span>
+          <span class="force-label farther">No contact</span>
+        </div>
+        <div class="feature-controls">
+          <div class="feature-modes" role="group" aria-label="Compare fingertip features">
+            <button type="button" data-rule="appearance" aria-pressed="false">Appearance</button>
+            <div class="feature-axis">
+              <input type="range" min="0" max="100" value="100" aria-label="Move from appearance grouping to contact supervision" aria-describedby="contrast-result">
+            </div>
+            <button type="button" data-rule="contact" aria-pressed="true">FeelFormer</button>
+          </div>
+          <button class="field-replay" type="button" aria-label="Replay comparison" title="Replay comparison">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10a8.5 8.5 0 1 1 1 6M4 4v6h6"/>
+              <path class="replay-triangle" d="m10 8.5 5.5 3.5-5.5 3.5Z"/>
+            </svg>
+            <span>Replay</span>
+          </button>
+        </div>
+        <p id="contrast-result" aria-live="polite">Same contact, despite different appearances.</p>
+      </div>
+      <div class="method-foot">
+        <span>Conceptual feature space · Closer means more similar</span>
+        <details class="learning-info">
+          <summary>Technical details</summary>
+          <div class="region-explorer">
+            <div class="region-view">
+              <canvas width="500" height="440" aria-hidden="true"></canvas>
+              <span>Illustrative MANO regions</span>
+            </div>
+            <div>
+              <label for="hand-region">Explore the 16 regions per hand</label>
+              <select id="hand-region"></select>
+              <p>Select a region on the mesh or in the list. The model compares features within the same anatomical region across views and recordings.</p>
+            </div>
+          </div>
+          <div>
+            <p><b>Partial supervision</b> Geometry and tactile batches alternate. Each source supervises only the fields and regions it observes. Training uses valid frames throughout the window. Evaluation uses the final frame.</p>
+            <p><b>Paired views</b> Both views share spatial transforms and calibration. The primary view receives full native supervision. A quarter of each batch uses a second view with auxiliary supervision on selected measurements.</p>
+            <p><b>Regional contrast</b> On the final frame, each region needs at least four observed vertices and 20% coverage. Contact requires at least four active vertices and 25% of observed vertices. Zero active vertices indicate no contact. Intermediate states are excluded.</p>
+            <p><b>Positive and negative keys</b> Positive keys match the region and state in a paired view or across sources and recordings. Negative keys come from other recordings with the same region and the opposite state.</p>
+            <p><b>Training objective</b> ℒ = ℒ<sub>native</sub> + 0.05 ℒ<sub>eq</sub> + 0.10 ℒ<sub>aux</sub> + β ℒ<sub>contrast</sub></p>
+            <p><b>Calibrated augmentation</b> The equivariance loss compares outputs in transformed coordinates. The contrast weight β ramps to 0.05 over 1,000 updates.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section id="results" class="section light" aria-labelledby="results-title">
+  <div class="wrap">
+    <header class="sec-head bm-heading reveal">
+      <div>
+        <h2 id="results-title">Results</h2>
+        <p class="sub">FeelFormer predictions, large-scale annotation and robot transfer</p>
+      </div>
+      <figure>
+        <a class="scores-jump" href="#explore-scores">View tables ↓</a>
+        <a class="figure-zoom" href="assets/img/arxiv-20261222/held-out.webp" data-caption="Figure 5 · Held-out hand–object predictions">View Figure 5 <span aria-hidden="true">↗</span></a>
+      </figure>
+    </header>
+    <section aria-labelledby="appearance-title">
+      <header class="chapter results-intro">
+        <div>
+          <h3 id="appearance-title">Across bare and gloved hands</h3>
+          <p>FeelFormer-Full improves bare-hand cIoU, while FeelFormer-Naive has the lowest gloved wrist error (Table II).</p>
+        </div>
+        <div class="study-tools"><figure class="sourceFig"><a class="figure-zoom" href="assets/img/arxiv-20261222/appearance.webp" data-caption="Figure 7 · Transfer across hand appearances">View Figure 7 ↗</a></figure>
+        <span class="film-prompt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>Select a row to enlarge</span></div>
+      </header>
+      <div id="transfer-pairs"></div>
+      <footer class="film-control" aria-labelledby="contrast-effect-title">
+        <div>
+          <h4 id="contrast-effect-title">Adding contrastive learning</h4>
+          <p>Both controls use the same paired views (Table VII).</p>
+        </div>
+        <div id="contrast-effects"></div>
+      </footer>
+    </section>
+    <dialog id="film-inspector" aria-labelledby="film-caption">
+      <div class="film-view">
+        <header><div><span id="film-id"></span><h4 id="film-caption"></h4></div>
+          <button id="film-close" aria-label="Close comparison" autofocus>×</button>
+        </header>
+        <div id="film-large"></div>
+        <footer><p id="film-hint"></p><div>
+          <button id="film-zoom" aria-pressed="false" aria-label="Magnify comparison">2×</button>
+          <button id="film-prev" aria-label="Previous example">←</button>
+          <button id="film-next" aria-label="Next example">→</button>
+        </div></footer>
+      </div>
+    </dialog>
+  </div>
+
+
+  <section class="results-band" id="annotation-videos" aria-labelledby="annotation-videos-title">
+    <div class="wrap wide-gallery" id="gallery-grid">
+      <header class="chapter"><div>
+        <h3 id="annotation-videos-title">FeelFormer across datasets</h3>
+        <p>One RGB stream. Four EHI fields. Twelve recordings across four datasets.</p></div>
+        <button id="tour" class="text-action" aria-pressed="true">Auto tour</button>
+      </header>
+      <div id="model-results"><div id="motion-gallery">
+        <div id="dataset-nav" role="group" aria-label="Video dataset"></div>
+        <div id="gallery-content"></div>
+        <div class="transport">
+          <button class="round" id="previous" aria-label="Previous dataset">‹</button>
+          <button class="round" id="play-gallery" aria-label="Play videos">▶</button>
+          <button class="round" id="next" aria-label="Next dataset">›</button>
+          <input type="range" min="0" max="1000" value="0" id="scrub-gallery" aria-label="Relative playback position">
+          <span id="play-time"></span>
+          <button id="enlarge" aria-label="Toggle full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+        </div>
+        <p id="gallery-error" role="status"></p>
+        <div class="key-row"><span id="reference-note"></span><span>Contact ≥ 0.5 gates FeelFormer response <i class="response-key"></i> 0–1</span></div>
+      </div>
+      </div>
+      <div id="gallery-stats" hidden></div>
+    </div>
+  </section>
+
+  <section class="results-band" id="independent-evaluation" aria-labelledby="independent-title">
+    <div class="wrap">
+      <header class="chapter">
+        <div>
+          <h3 id="independent-title">Generalization to Touch-AoE GT</h3>
+          <p>Both tracks were held out from training and model selection. Scores use the AoE column.</p>
+        </div>
+        <figure class="sourceFig"><a class="figure-zoom" href="assets/img/arxiv-20261222/tactile.webp" data-caption="Figure 6 · Bilateral tactile predictions on Touch-AoE GT">View Figure 6 ↗</a></figure>
+      </header>
+      <div id="gt-scores"></div>
+      <details class="result-evidence" id="explore-scores" open>
+        <summary>Quantitative results <span>Tables I, II and IV.D · Benchmarks and ablations</span></summary>
+        <nav class="quant-links" aria-label="Jump to a result table">
+          <a href="#table-i-a">Pose &amp; SIF</a><a href="#table-i-b">Proximity</a>
+          <a href="#table-i-c">Contact &amp; response</a><a href="#table-ii">Ablations</a>
+          <a href="#table-iv-d">Regional cIoU &amp; errors</a>
+        </nav>
+        <p class="result-note table-scroll-hint">Scroll across each table for more metrics.</p>
+      <section class="result-table" aria-labelledby="table-i">
+        <h4 id="table-i">Table I · Public datasets and Touch-AoE GT</h4>
+        <p class="result-note" id="table-i-note">ID · In-domain &nbsp; / &nbsp; OOD · Held-out OakInk2 (geometry) or OpenTouch (touch) &nbsp; / &nbsp; AoE · Touch-AoE GT<br>GT coverage includes 1,275,765 geometry frames and 1,316,288 tactile frames. Only observed labels are scored. <strong>Bold</strong> marks first place and <u>underlining</u> second where comparable.</p>
+        <h5 id="table-i-a">A. 3D geometry</h5>
+        <div class="res-table-wrap" role="region" aria-labelledby="table-i-a" tabindex="0">
+          <table class="res-table" aria-labelledby="table-i-a" aria-describedby="table-i-note table-i-baselines">
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">MPJPE <small>mm ↓</small></th><th scope="col">PA-MPJPE <small>mm ↓</small></th><th scope="col">MPVPE <small>mm ↓</small></th><th scope="col">SIF EPE <small>mm ↓</small></th><th scope="col">SIF Acc@10 <small>% ↑</small></th><th scope="col">SIF Acc@50 <small>% ↑</small></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">WiLoR</th><td>58.04 / 65.10 / <strong>54.07</strong></td><td>7.12 / <strong>6.87</strong> / <strong>9.79</strong></td><td>58.17 / 64.70 / <strong>54.47</strong></td><td>— / — / —</td><td>— / — / —</td><td>— / — / —</td></tr>
+              <tr><th scope="row">HaWoR</th><td>52.12 / 66.47 / <u>72.94</u></td><td>7.93 / 7.59 / <u>10.07</u></td><td>51.97 / 65.55 / <u>72.43</u></td><td>— / — / —</td><td>— / — / —</td><td>— / — / —</td></tr>
+              <tr><th scope="row">SIF-R50</th><td>— / — / —</td><td>— / — / —</td><td>— / — / —</td><td>26.36 / 61.79 / 39.79</td><td>32.67 / <u>14.77</u> / <strong>17.52</strong></td><td>88.93 / 64.65 / 78.21</td></tr>
+              <tr class="ff-naive"><th scope="row">FeelFormer-Naive</th><td><u>31.07</u> / <strong>56.32</strong> / 106.34</td><td><u>6.80</u> / 7.74 / 10.40</td><td><u>30.94</u> / <strong>55.91</strong> / 105.77</td><td><u>20.39</u> / <u>51.67</u> / <strong>31.73</strong></td><td><u>38.20</u> / 14.62 / 12.86</td><td><u>93.38</u> / <u>72.76</u> / <strong>85.37</strong></td></tr>
+              <tr class="ff-full"><th scope="row">FeelFormer-Full</th><td><strong>30.59</strong> / <u>59.41</u> / 94.16</td><td><strong>6.79</strong> / <u>7.49</u> / 10.30</td><td><strong>30.45</strong> / <u>59.17</u> / 93.76</td><td><strong>19.23</strong> / <strong>50.67</strong> / <u>32.72</u></td><td><strong>40.43</strong> / <strong>16.17</strong> / <u>14.00</u></td><td><strong>94.04</strong> / <strong>74.98</strong> / <u>84.58</u></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h5 id="table-i-b">B. Hand–object proximity</h5>
+        <div class="res-table-wrap" role="region" aria-labelledby="table-i-b" tabindex="0">
+          <table class="res-table" aria-labelledby="table-i-b" aria-describedby="table-i-note table-i-baselines">
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">ADE <small>mm ↓</small></th><th scope="col">ADE-100 <small>mm ↓</small></th><th scope="col">Acc@10 mm <small>% ↑</small></th><th scope="col">Acc@50 mm <small>% ↑</small></th><th scope="col">Accel. <small>m/s² ↓</small></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">SIF-R50</th><td>17.42 / 46.97 / 27.71</td><td>10.37 / 23.09 / 17.76</td><td>56.10 / 32.01 / 38.03</td><td>93.51 / 74.65 / 86.88</td><td>0.920 / 1.036 / 1.180</td></tr>
+              <tr><th scope="row">TactoHand<sup>a</sup></th><td>16.95 / — / 19.33</td><td>9.04 / — / <strong>11.36</strong></td><td>58.18 / — / <strong>45.60</strong></td><td>92.78 / — / 92.24</td><td>1.038 / — / 0.990</td></tr>
+              <tr class="ff-naive"><th scope="row">FeelFormer-Naive</th><td><u>11.57</u> / <u>34.49</u> / <strong>17.83</strong></td><td><u>7.55</u> / <u>14.32</u> / 11.59</td><td><u>67.09</u> / <u>38.72</u> / <u>42.20</u></td><td><u>96.97</u> / <u>83.43</u> / <strong>94.79</strong></td><td><u>0.686</u> / <u>0.636</u> / <strong>0.849</strong></td></tr>
+              <tr class="ff-full"><th scope="row">FeelFormer-Full</th><td><strong>10.88</strong> / <strong>34.45</strong> / <u>18.86</u></td><td><strong>7.41</strong> / <strong>14.20</strong> / <u>11.51</u></td><td><strong>68.43</strong> / <strong>41.06</strong> / 41.95</td><td><strong>97.25</strong> / <strong>83.96</strong> / <u>93.56</u></td><td><strong>0.638</strong> / <strong>0.610</strong> / <u>0.948</u></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h5 id="table-i-c">C. Measured tactile contact and response</h5>
+        <div class="res-table-wrap" role="region" aria-labelledby="table-i-c" tabindex="0">
+          <table class="res-table" aria-labelledby="table-i-c" aria-describedby="table-i-note table-i-baselines">
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">AUROC <small>% ↑</small></th><th scope="col">AP <small>% ↑</small></th><th scope="col">AUPRC <small>% ↑</small></th><th scope="col">cIoU @ 0.001 <small>% ↑</small></th><th scope="col">Max cIoU <small>% ↑</small></th><th scope="col">Response vIoU <small>% ↑</small></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">EgoTac</th><td>61.18 / 58.31 / 56.08</td><td>47.92 / 80.96 / 28.44</td><td>47.32 / 80.72 / 27.58</td><td>20.84 / 35.54 / 9.29</td><td>24.55 / 56.10 / 9.44</td><td>13.91 / 22.61 / 7.65</td></tr>
+              <tr><th scope="row">TouchAnything</th><td>68.33 / 59.80 / <u>61.64</u></td><td>51.98 / 79.61 / <strong>31.07</strong></td><td>53.08 / 79.34 / <u>29.72</u></td><td>24.69 / 57.15 / 10.25</td><td><strong>32.28</strong> / <strong>80.63</strong> / <u>12.95</u></td><td>15.27 / 20.86 / 6.50</td></tr>
+              <tr><th scope="row">TouchAnything v2<sup>b</sup></th><td>60.79 / — / <strong>64.14</strong></td><td>46.20 / — / 30.86</td><td>45.00 / — / 29.29</td><td><strong>29.77</strong> / — / 11.65</td><td><u>31.40</u> / — / 11.76</td><td>11.72 / — / 9.51</td></tr>
+              <tr><th scope="row">TouchAnnotator<sup>c</sup></th><td>54.12 / 58.70 / 51.36</td><td>42.76 / 79.19 / 22.56</td><td>41.76 / 79.43 / 22.13</td><td>15.59 / 38.38 / 7.39</td><td>16.39 / 39.80 / 7.41</td><td>10.54 / 22.11 / 9.09</td></tr>
+              <tr><th scope="row">TactoHand<sup>d</sup></th><td>54.09 / 59.80 / 55.87</td><td>40.52 / <u>82.20</u> / 27.67</td><td>39.87 / <u>82.00</u> / 26.86</td><td>25.72 / 68.67 / <strong>12.47</strong></td><td>31.11 / <u>78.74</u> / 12.66</td><td>8.75 / 21.70 / 10.34</td></tr>
+              <tr class="ff-naive"><th scope="row">FeelFormer-Naive</th><td><u>85.60</u> / <strong>63.08</strong> / 57.08</td><td><u>70.81</u> / 81.80 / <u>30.93</u></td><td><u>70.11</u> / 81.59 / <strong>30.11</strong></td><td>28.50 / <u>68.95</u> / <u>11.86</u></td><td><strong>32.28</strong> / <strong>80.63</strong> / <strong>13.22</strong></td><td><u>22.01</u> / <u>24.13</u> / <u>11.17</u></td></tr>
+              <tr class="ff-full"><th scope="row">FeelFormer-Full</th><td><strong>87.13</strong> / <u>61.65</u> / 53.00</td><td><strong>73.15</strong> / <strong>82.50</strong> / 28.63</td><td><strong>72.42</strong> / <strong>82.32</strong> / 27.88</td><td><u>29.42</u> / <strong>73.19</strong> / 11.43</td><td><strong>32.28</strong> / <strong>80.63</strong> / 12.40</td><td><strong>23.58</strong> / <strong>25.89</strong> / <strong>12.57</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="result-note" id="table-i-baselines">Fixed cIoU uses target response &gt; 0 and predicted response &gt; 0.001 at observed vertices. Max cIoU sweeps the prediction threshold.<br><sup>a</sup> Training includes ARCTIC and OakInk2. <sup>b</sup> Training includes OpenTouch. <sup>c</sup> Predictions are zero outside 127 mapped vertices per hand. <sup>d</sup> Force is calibrated on training data.</p>
+      </section>
+      <section class="result-table" aria-labelledby="table-ii">
+        <h4 id="table-ii">Table II · FeelFormer variants</h4>
+        <p class="result-note">All variants trained for 308,256 updates. The first five metrics show ID and OOD results. Both cIoU columns use regional activity at a response threshold of 0.1.</p>
+        <div class="res-table-wrap" role="region" aria-labelledby="table-ii" tabindex="0">
+          <table class="res-table" aria-labelledby="table-ii">
+            <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="3"></colgroup><colgroup span="2"></colgroup><colgroup span="1"></colgroup>
+            <thead>
+              <tr><th scope="col" rowspan="2">Recipe</th><th scope="colgroup" colspan="2">Geometry</th><th scope="colgroup" colspan="3">Tactile</th><th scope="colgroup" colspan="2">Gloved (HumanTouch)</th><th scope="colgroup" colspan="1">Bare (Glove2Hand)</th></tr>
+              <tr><th scope="col">MPJPE <small>mm ↓</small></th><th scope="col">SIF EPE <small>mm ↓</small></th><th scope="col">AUROC <small>% ↑</small></th><th scope="col">cIoU <small>% ↑</small></th><th scope="col">vIoU <small>% ↑</small></th><th scope="col">Wrist <small>mm ↓</small></th><th scope="col">PA-MPJPE <small>mm ↓</small></th><th scope="col">cIoU <small>% ↑</small></th></tr>
+            </thead>
+            <tbody>
+              <tr class="ff-naive"><th scope="row">FeelFormer-Naive</th><td>31.07 / <strong>56.32</strong></td><td>20.39 / 51.67</td><td>85.60 / <strong>63.08</strong></td><td>23.84 / 16.12</td><td><u>22.01</u> / 24.13</td><td><strong>74.19</strong></td><td>20.93</td><td>16.16</td></tr>
+              <tr><th scope="row">FeelFormer-Edit</th><td>32.05 / 61.51</td><td>20.32 / <u>51.24</u></td><td>85.60 / <u>62.15</u></td><td>23.48 / 16.51</td><td>21.67 / <u>24.85</u></td><td><u>79.18</u></td><td><strong>17.50</strong></td><td>22.82</td></tr>
+              <tr><th scope="row">FeelFormer-Calb</th><td><strong>30.25</strong> / <u>57.95</u></td><td><strong>19.13</strong> / 51.63</td><td><u>86.03</u> / 61.69</td><td><u>23.90</u> / <u>16.95</u></td><td>21.81 / 23.24</td><td>81.27</td><td><u>18.49</u></td><td><u>23.68</u></td></tr>
+              <tr class="ff-full"><th scope="row">FeelFormer-Full</th><td><u>30.59</u> / 59.41</td><td><u>19.23</u> / <strong>50.67</strong></td><td><strong>87.13</strong> / 61.65</td><td><strong>25.57</strong> / <strong>19.15</strong></td><td><strong>23.58</strong> / <strong>25.89</strong></td><td>89.10</td><td>18.91</td><td><strong>25.20</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="result-table" aria-labelledby="table-iv-d">
+        <h4 id="table-iv-d">Table IV.D · Additional response metrics</h4>
+        <p class="result-note" id="regional-note">Regional cIoU measures when a hand region is active. A region is active if vertices with response above 0.1 account for more than 20% of its observed weight. MAE and RMSE measure response error.</p>
+        <div class="res-table-wrap" role="region" aria-labelledby="table-iv-d" tabindex="0">
+          <table class="res-table" aria-labelledby="table-iv-d" aria-describedby="regional-note regional-baselines">
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">Regional cIoU @ 0.1 <small>% ↑</small></th><th scope="col">MAE <small>↓</small></th><th scope="col">RMSE <small>↓</small></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">EgoTac</th><td>— / 0.92 / 0.09</td><td>— / — / <u>0.0162</u></td><td>— / — / <u>0.0560</u></td></tr>
+              <tr><th scope="row">TouchAnything</th><td>16.14 / 9.45 / 2.11</td><td>0.0212 / 0.0647 / 0.0216</td><td>0.0553 / 0.1370 / 0.0663</td></tr>
+              <tr><th scope="row">TouchAnything v2<sup>c</sup></th><td>5.82 / — / 4.52</td><td>0.0311 / — / 0.0284</td><td>0.0635 / — / 0.0681</td></tr>
+              <tr><th scope="row">TouchAnnotator<sup>d</sup></th><td>6.54 / 10.57 / 2.45</td><td>0.0279 / <u>0.0599</u> / 0.0228</td><td>0.0697 / 0.1351 / 0.0714</td></tr>
+              <tr><th scope="row">TactoHand<sup>b,e</sup></th><td>0.13 / 0.32 / 0.06</td><td>— / — / <strong>0.0159</strong></td><td>— / — / <strong>0.0556</strong></td></tr>
+              <tr class="ff-naive"><th scope="row">FeelFormer-Naive</th><td><u>23.84</u> / <u>16.12</u> / <u>4.55</u></td><td><u>0.0200</u> / 0.0634 / 0.0167</td><td><u>0.0489</u> / <u>0.1298</u> / 0.0587</td></tr>
+              <tr class="ff-full"><th scope="row">FeelFormer-Full</th><td><strong>25.57</strong> / <strong>19.15</strong> / <strong>5.11</strong></td><td><strong>0.0187</strong> / <strong>0.0584</strong> / 0.0216</td><td><strong>0.0474</strong> / <strong>0.1217</strong> / 0.0595</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="result-note" id="regional-baselines"><sup>b</sup> Training includes ARCTIC and OakInk2. <sup>c</sup> Training includes OpenTouch. <sup>d</sup> Predictions are zero outside 127 mapped vertices per hand. <sup>e</sup> Force is calibrated on training data.</p>
+      </section>
+      </details>
+    </div>
+  </section>
+
+  <section id="scaling" class="wrap" data-video-wall data-floating aria-labelledby="scaling-title">
+    <header class="chapter">
+      <div>
+        <h3 id="scaling-title">FeelFormer Annotations</h3>
+        <p>FeelFormer estimates geometry and touch for 2,000 hours of egocentric video, about 500 hours per dataset.</p>
+        <div class="dataset-links" role="group" aria-label="FeelFormer Annotations on dataset platforms">
+          <a href="https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE" target="_blank" rel="noopener noreferrer" aria-label="FeelFormer Annotations on ModelScope">ModelScope <span aria-hidden="true">↗</span></a>
+          <a href="https://huggingface.co/datasets/inclusionAI/Touch-AoE" target="_blank" rel="noopener noreferrer" aria-label="FeelFormer Annotations on Hugging Face">Hugging Face <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="sourceFig"><a class="figure-zoom" href="assets/img/arxiv-20261222/annotations.webp" data-caption="Figure 8 · FeelFormer Annotations on in-the-wild video">View Figure 8 ↗</a></figure>
+      <button id="motion" aria-keyshortcuts="Space" aria-label="Pause annotation playback">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+        <span>Pause</span>
+      </button>
+    </header>
+    <div id="sources" role="group" aria-label="Dataset">
+      <button><i>01</i>EgoDex</button>
+      <button><i>02</i>Open-AoE</button>
+      <button><i>03</i>HumanCOIN L1</button>
+      <button aria-label="NVIDIA Human-1M public subset"><i>04</i>NVIDIA Human-1M <small>public subset</small></button>
+    </div>
+    <div id="wall" role="img" aria-label="Synchronized egocentric videos and EHI predictions">
+      <video muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <canvas id="base" aria-hidden="true"></canvas>
+      <canvas id="reveal" aria-hidden="true" hidden></canvas>
+      <div id="beam" hidden></div>
+    </div>
+    <div id="loading" role="status">Loading clips…</div>
+    <footer class="guide">
+      <div id="fields" role="group" aria-label="Video layer">
+        <button>RGB</button><button>Pose</button><button>SIF</button><button>Contact</button><button>Response</button>
+      </div>
+      <span class="summary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h13m-3-3 3 3-3 3M20 13v2a3 3 0 0 1-3 3H4m3 3-3-3 3-3"/></svg>
+        <span id="total"></span> <span>3.2 s loop</span>
+      </span>
+    </footer>
+  </section>
+
+
+  <section class="results-band" id="scaling-curve" aria-labelledby="robot-transfer-title">
+    <div class="wrap">
+      <header class="chapter"><div>
+        <h3 id="robot-transfer-title">From human video to robot hands</h3>
+        <p>Pretraining on 0.5–32 hours of FeelFormer Annotations reduced pose and tactile errors.</p></div><figure class="sourceFig"><a href="assets/img/arxiv-20261222/robot-transfer.webp" class="figure-zoom" data-caption="Figure 9 · Transfer to dexterous robot hands">View Figure 9 ↗</a></figure>
+      </header>
+      <div class="transfer-tools">
+        <div id="test-platform" role="group" aria-label="Held-out test dataset"></div>
+        <div class="transfer-budget">
+          <span>Video pretraining</span>
+          <div class="switch" id="hours" role="group" aria-label="Human video pretraining hours">
+            <button aria-pressed="false">0 h</button><button aria-pressed="false">0.5 h</button><button aria-pressed="false">2 h</button><button aria-pressed="false">8 h</button><button aria-pressed="true">32 h</button>
+          </div>
+        </div>
+      </div>
+      <div id="robot-charts" aria-live="polite"></div>
+      <p class="micro" id="protocol">All models used the same robot demonstrations for 1,000 fine-tuning steps. The 0 h baseline skipped pretraining on FeelFormer Annotations.</p>
+      <div id="robot-film">
+        <div class="replay-title">
+          <h4 class="result-subtitle">Predictions on robot recordings</h4>
+          <button id="robot-tour" class="text-action" aria-pressed="true">Auto tour</button>
+        </div>
+        <div id="robot-source" role="group" aria-label="Robot recordings"></div>
+        <div id="film-headers"></div>
+        <video id="robot-replay" muted playsinline preload="none" controls></video>
+        <div class="transport" id="robot-controls" hidden>
+          <button id="run-robot" aria-label="Play robot comparison">▶</button>
+          <input type="range" min="0" max="1000" value="0" aria-label="Robot comparison time">
+          <span></span>
+          <button id="expand-robot" aria-label="Full screen robot comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+        </div>
+        <p id="robot-error" role="status"></p>
+        <div id="packet" hidden></div>
+        <div class="key-row"><span id="replay-detail"></span><span id="sensor-legend"></span></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<section class="section cite" id="cite">
+  <div class="cite-atmosphere" aria-hidden="true">
+    <div class="aura a1"></div>
+    <div class="aura a2"></div>
+    <div class="aura a3"></div>
+  </div>
+  <div class="wrap cite-layout reveal">
+    <h2>Citation</h2>
+
+    <div class="cite-panel">
+      <div class="cite-toolbar">
+        <span>BibTeX</span>
+        <button class="cite-copy" id="copy" type="button">
+          <svg class="btn-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+            <rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/>
+            <path d="M3.25 10.25a1 1 0 0 1-1-1v-5.5a1.5 1.5 0 0 1 1.5-1.5h5.5a1 1 0 0 1 1 1"/>
+          </svg>
+          <span aria-live="polite">Copy BibTeX</span>
+        </button>
+      </div>
+      <pre><code id="bibtex"><span class="cite-entry">@misc</span>{touchaoe,
+  <span class="cite-field">title</span>  = {Touch-AoE: Joint Tactile and Geometric Modeling of Egocentric Hand Manipulation},
+  <span class="cite-field">author</span> = {Yifan Yang and Yanlin Jin and Bowen Yang and Yunliang Wang
+            and Zishuo Li and Zhaowen Zhou and Changtao Miao
+            and Zhao Zhang and Qun Zhang and Yingtian Xu
+            and Bo Zhang and Zhe Li and Kai Zhu},
+  <span class="cite-field">year</span>   = {2026},
+  <span class="cite-field">note</span>   = {Manuscript in preparation}
+}</code></pre>
+      <p class="cite-copy-message" id="copy-message" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>Phecda Lab · Ant Digital Technologies, Ant Group</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
+  <img id="lb-img" alt="">
+  <div class="lb-bar">
+    <p id="lb-title"></p>
+    <div class="lb-actions">
+      <a id="lb-original" target="_blank" rel="noopener">Open image</a>
+      <button type="button" id="lb-close" aria-label="Close image" autofocus>×</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="gt-photo-viewer" aria-label="Capture photographs">
+  <img alt="">
+  <button type="button" class="dismiss" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  <button type="button" class="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button type="button" class="next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</dialog>
+
+<script src="main.js" defer></script>
+<script type="module" src="assets/gt-capture/capture.js"></script>
+<script type="module" src="assets/ehi/viewer.js"></script>
+<script type="module" src="assets/method/method.js"></script>
+<script type="module" src="assets/results/results.js"></script>
+<script type="module" src="assets/annotation-motion/wall.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+body:has(#gt-photo-viewer[open]){overflow:hidden}
+.bench-track--geometry .bench-capture img{object-position:30% center}
+#gt-photo-viewer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Preserve the original statistics and the 16:5 video. Give the AprilGrid
+   a near-square window and the collection of objects a wider one. */
+.capture-sequence{
+  display:grid;grid-template-columns:1.62fr 1.03fr 1.46fr 1.39fr;
+  gap:4px;aspect-ratio:5.72;max-width:100%
+}
+.bench-track--tactile .capture-sequence{grid-template-columns:1.32fr 1.22fr 1.3fr 1.66fr}
+.bench-example:has(.capture-sequence) .bench-stats{margin:12px 0 9px}
+.capture-sequence + .bench-clip{margin-top:2px}
+.capture-sequence button{
+  position:relative;min-width:0;overflow:hidden;border:0;padding:0;border-radius:5px;
+  cursor:zoom-in;background:#e0e5e7
+}
+.capture-sequence img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:transform .25s var(--ease)
+}
+.capture-sequence .board{object-position:50% 51%;transform:scale(1.26)}
+.capture-sequence .markers{object-position:21% 50%}
+.capture-sequence .kit{object-position:27% center}
+.capture-sequence .ready{object-position:56% center}
+.capture-sequence .interaction{object-position:50% 48%}
+.capture-sequence .objects{object-position:50% 58%}
+.capture-sequence button:is(:hover,:focus-visible)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 2px #ffffffbf
+}
+#gt-photo-viewer{
+  position:fixed;margin:auto;width:100%;height:100%;max-width:none;max-height:none;
+  border:0;padding:0;background:transparent;color:#fff;overflow:hidden
+}
+#gt-photo-viewer[open]{display:grid;place-items:center}
+#gt-photo-viewer::backdrop{background:#08121cec;backdrop-filter:blur(9px)}
+#gt-photo-viewer img{max-width:calc(100vw - 152px);max-height:calc(100dvh - 92px);width:auto;height:auto;border-radius:6px}
+#gt-photo-viewer button{display:grid;place-items:center;padding:0;border:0;cursor:pointer;color:inherit;position:absolute;width:44px;height:44px;background:#ffffff14;border-radius:50%}
+#gt-photo-viewer button:hover{background:#ffffff30}
+#gt-photo-viewer .dismiss{top:14px;right:16px}
+#gt-photo-viewer .prev{left:16px}
+#gt-photo-viewer .next{right:16px}
+#gt-photo-viewer .prev svg{transform:rotate(180deg)}
+@media(max-width:760px){
+  #gt-photo-viewer img{max-width:calc(100vw - 24px);max-height:calc(100dvh - 160px)}
+  #gt-photo-viewer .prev,#gt-photo-viewer .next{bottom:20px}
+  #gt-photo-viewer .prev{left:calc(50% - 58px)}
+  #gt-photo-viewer .next{right:calc(50% - 58px)}
+}
