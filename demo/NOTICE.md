@@ -8,6 +8,22 @@ The OakInk2 excerpt, its camera JSON, and the adapted GIF and MP4 are provided u
 
 # Open-AoE demo media
 
-Source: [Open-AoE](https://github.com/ant-research/Open-AoE), recording `raw_291303_seg_2`, frames 56 through 594 in steps of two. The 18-second excerpt corresponds to the first Open-AoE row in the Touch-AoE project gallery (`long-aoe-40`). The RGB clip and prediction video use the synchronized 384 × 216 tiles at 15 fps. The GIF previews 4.4 seconds starting at 2 seconds.
+Source: [Open-AoE](https://github.com/ant-research/Open-AoE), recording `raw_291303_seg_2`, frames 56 through 594 in steps of two. The 18-second excerpt corresponds to the first Open-AoE row in the Touch-AoE project gallery (`long-aoe-40`). The demo uses the original RGB frames resized from 1920 × 1080 to 512 × 288 at 15 fps.
 
-The prediction video preserves the gallery outputs. Running inference on the re-encoded RGB excerpt without calibration can produce different results.
+The [camera metadata](https://huggingface.co/datasets/inclusionAI/OpenAoE-2000h/blob/82dfe37fec2931901a6e4cd1ad2624a9a0b16182/raw_291303_seg_2/video_info.json) reports zero distortion. For each axis we scaled the focal length by `s = 512/1920 = 288/1080` and mapped the principal point to `(c + 0.5) * s - 0.5` to preserve pixel centers. Use [open-aoe-camera.json](open-aoe-camera.json) with the bundled video.
+
+# Reproducing the previews
+
+Both MP4s were rendered directly from the bundled RGB clips with the [README commands](../README.md#predict-from-video), MANO v1.2 and FeelFormer-Base (update 308256). The SHA-256 of `weights/model.pt` is `e2f26fab9aaca8458e6abbfbc8abdcca509291cfa69374d8a63ac16fa88f6ac1`. The reference run used PyTorch 2.7.1, CUDA 12.6, PyAV 14.2.0, Pillow 12.3.0 and NumPy 1.23.5.
+
+To recreate the 4.4-second README previews from the full videos, run these commands from the repository root with FFmpeg installed.
+
+```bash
+for clip in oakink2 open-aoe; do
+  start=0
+  if [ "$clip" = open-aoe ]; then start=2; fi
+  ffmpeg -y -ss "$start" -i "outputs/$clip-predictions.mp4" -t 4.4 \
+    -filter_complex 'fps=15/2,scale=1280:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=3' \
+    "outputs/$clip-predictions.gif"
+done
+```

@@ -33,11 +33,11 @@ Each row shows **RGB, Pose, SIF, Contact, and Response** at the same instant. Cy
 
 [![Five synchronized views of two hands manipulating a container in OakInk2](demo/oakink2-predictions.gif)](demo/oakink2-predictions.mp4)
 
-**Open-AoE · Organizing a drawer**　[Full predictions (18 s)](demo/open-aoe-predictions.mp4) · [RGB](demo/open-aoe.mp4)
+**Open-AoE · Organizing a drawer**　[Full predictions (18 s)](demo/open-aoe-predictions.mp4) · [RGB](demo/open-aoe.mp4) · [Camera intrinsics](demo/open-aoe-camera.json)
 
 [![Five synchronized views of hands sorting items in a drawer in Open-AoE](demo/open-aoe-predictions.gif)](demo/open-aoe-predictions.mp4)
 
-The Open-AoE example shows predictions from the project page. This clip has no ground-truth labels. [Media credits and licenses](demo/NOTICE.md)
+Both videos use the released FeelFormer-Base weights and the commands below. The Open-AoE clip has no ground-truth labels. [Media credits and licenses](demo/NOTICE.md)
 
 ## Install
 
@@ -78,16 +78,19 @@ Run on the calibrated OakInk2 clip:
 touch-aoe-infer \
   --video demo/oakink2.mp4 \
   --camera demo/oakink2-camera.json \
+  --precision fp32 \
   --checkpoint weights/model.pt \
   --mano-root external/mano \
   --output outputs/oakink2.npz
 ```
 
-The Open-AoE RGB excerpt has no bundled calibration. To generate fresh predictions, run:
+Run on the calibrated Open-AoE clip:
 
 ```bash
 touch-aoe-infer \
   --video demo/open-aoe.mp4 \
+  --camera demo/open-aoe-camera.json \
+  --precision fp32 \
   --checkpoint weights/model.pt \
   --mano-root external/mano \
   --output outputs/open-aoe.npz
@@ -95,7 +98,7 @@ touch-aoe-infer \
 
 For your own rectified RGB video, supply a 3 × 3 camera matrix in the original frame's pixel coordinates, for example `{"K": [[540, 0, 256], [0, 540, 144], [0, 0, 1]]}`. Omit `--camera` if calibration is unavailable. Inference follows the decoded frame rate. Use 30 fps footage for timing closest to the training data.
 
-Use `--device cpu --batch-size 1` on CPU. Automatic precision uses BF16 on supported CUDA devices and FP32 elsewhere. Use `--precision fp32` to select FP32 explicitly.
+Use `--device cpu --batch-size 1` on CPU. Automatic precision uses BF16 on supported CUDA devices and FP32 elsewhere. Both previews use FP32 and the default batch size of 4. Small differences are possible across hardware and software versions.
 
 Or call the Python API:
 
@@ -118,7 +121,7 @@ predictions = predict_video(model, "demo/oakink2.mp4", camera=camera)
 
 ## Visualize predictions
 
-Render the five synchronized panels using the calibrated OakInk2 video and its predictions:
+Reproduce both five-panel videos from the predictions above:
 
 ```bash
 touch-aoe-visualize \
@@ -127,11 +130,18 @@ touch-aoe-visualize \
   --predictions outputs/oakink2.npz \
   --mano-root external/mano \
   --output outputs/oakink2-predictions.mp4
+
+touch-aoe-visualize \
+  --video demo/open-aoe.mp4 \
+  --camera demo/open-aoe-camera.json \
+  --predictions outputs/open-aoe.npz \
+  --mano-root external/mano \
+  --output outputs/open-aoe-predictions.mp4
 ```
 
-The five-panel view requires camera intrinsics to project the mesh and SIF. For Open-AoE, use the full prediction video above. The palm maps display response at vertices with contact probability ≥ 0.5. The default scale is 0–1. Adjust it with `--response-max` without changing the prediction archive.
+The five-panel view requires camera intrinsics to project the mesh and SIF. The palm maps display response at vertices with contact probability ≥ 0.5. The default scale is 0–1. Adjust it with `--response-max` without changing the prediction archive.
 
-Use a `.gif` extension for an animation. Pass `--surface contact` or `--surface response` for the original three-panel layout.
+Use a `.gif` extension for a full-length animation or [recreate the short README previews](demo/NOTICE.md#reproducing-the-previews). Pass `--surface contact` or `--surface response` for the original three-panel layout.
 
 ## Outputs
 
