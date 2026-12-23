@@ -132,6 +132,10 @@ Inference uses PyTorch, [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2)
 
 Touch-AoE provides two benchmarks. **Geometry** pairs stereo video with 3D hand pose, object scans and poses, SIF, and geometric contact. **Tactile** pairs stereo video with measured contact and relative tactile response on the hand surface.
 
+<p align="center">
+  <img src="docs/fig4b-touch-aoe-gt.png" width="100%" alt="Touch-AoE GT pairs stereo video with motion capture for geometry and glove measurements for touch across 645 recordings totaling 24 hours.">
+</p>
+
 Download both benchmarks (about **186 GB**, excluding model weights) from [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) or [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE):
 
 ```bash
