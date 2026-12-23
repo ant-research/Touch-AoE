@@ -24,7 +24,11 @@ def read_model_state(path):
         payload = torch.load(path, map_location="cpu", mmap=True, weights_only=True)
     if not isinstance(payload, dict):
         raise ValueError("Expected a Touch-AoE Joint + Pair checkpoint")
-    if payload.get("schema") == FULL_STATE_SCHEMA:
+    # Dataset releases wrap the same model state alongside its config.
+    if payload.get("schema") == FULL_STATE_SCHEMA or set(payload) == {
+        "model",
+        "config",
+    }:
         payload = payload.get("model")
     if not isinstance(payload, dict) or payload.get("schema") != MODEL_SCHEMA:
         raise ValueError("Expected a Touch-AoE Joint + Pair model state")
