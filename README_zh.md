@@ -162,24 +162,40 @@ touch-aoe-visualize \
 
 ## 数据集
 
+### FeelFormer 伪标签
+
+**TouchAoE-PLabels-100h** 现已在 [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE/blob/main/pseudo_labels/README.md) 和 [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE#download-100h) 开放下载。该版本包含 **28,047 个片段、10,726,364 个标注帧**，覆盖 EgoDex、Open-AoE、HumanCOIN L1 和 NVIDIA Human-1M 各 25 小时的视频。
+
+FeelFormer 预测手部姿态、表面交互场（SIF）、接触和相对触觉响应。任选以下一条命令下载 100 小时版伪标签（约 **62.4 GB**）。原始视频需从各数据源另行获取。
+
+```bash
+# Hugging Face
+hf download inclusionAI/Touch-AoE --repo-type dataset --include 'pseudo_labels/*' --local-dir ../Touch-AoE-data
+
+# ModelScope
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --include 'pseudo_labels/*' --local-dir ../Touch-AoE-data
+```
+
+### 几何与触觉真值基准
+
 Touch-AoE 提供两套基准数据。**几何（Geometry）** 包含双目视频及对应的三维手部姿态、物体扫描模型与位姿、表面交互场（SIF）和几何接触标注。**触觉（Tactile）** 包含双目视频及同步实测的手部表面接触状态和相对触觉响应。
 
 <p align="center">
   <img src="docs/fig4b-touch-aoe-gt.png" width="100%" alt="Touch-AoE GT 共 645 段录像，合计 24 小时。几何基准同步采集双目视频与动捕数据，触觉基准同步采集双目视频与触觉手套数据。">
 </p>
 
-从 [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) 或 [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE) 下载两套数据（约 **186 GB**，不含模型权重），任选以下一种方式：
+从 [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) 或 [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE) 下载两套数据（约 **186 GB**，不含模型权重和伪标签），任选以下一种方式：
 
 ```bash
 # Hugging Face
 python -m pip install huggingface_hub
-hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*' 'pseudo_labels/*' 'pseudo_labels_mini/*'
 ```
 
 ```bash
 # ModelScope
 python -m pip install modelscope
-modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*' 'pseudo_labels/*' 'pseudo_labels_mini/*'
 ```
 
 启动[可视化工具](https://huggingface.co/datasets/inclusionAI/Touch-AoE/blob/main/examples/view.py)，在浏览器中打开终端打印的网址，即可对照视频查看标注：

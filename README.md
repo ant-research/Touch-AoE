@@ -158,24 +158,40 @@ Inference uses PyTorch, [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2)
 
 ## Dataset
 
+### FeelFormer Pseudo Labels
+
+**TouchAoE-PLabels-100h** is now available on [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE/blob/main/pseudo_labels/README.md) and [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE#download-100h). It covers **28,047 clips and 10,726,364 labeled frames**, with 25 hours each from EgoDex, Open-AoE, HumanCOIN L1, and NVIDIA Human-1M.
+
+FeelFormer predicts hand pose, surface interaction fields (SIF), contact, and relative tactile response. Run either command to download the 100-hour pseudo labels (about **62.4 GB**). Obtain the original videos separately from each provider.
+
+```bash
+# Hugging Face
+hf download inclusionAI/Touch-AoE --repo-type dataset --include 'pseudo_labels/*' --local-dir ../Touch-AoE-data
+
+# ModelScope
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --include 'pseudo_labels/*' --local-dir ../Touch-AoE-data
+```
+
+### Geometry and Tactile Ground-Truth Benchmarks
+
 Touch-AoE provides two benchmarks. **Geometry** pairs stereo video with 3D hand pose, object scans and poses, SIF, and geometric contact. **Tactile** pairs stereo video with measured contact and relative tactile response on the hand surface.
 
 <p align="center">
   <img src="docs/fig4b-touch-aoe-gt.png" width="100%" alt="Touch-AoE GT pairs stereo video with motion capture for geometry and glove measurements for touch across 645 recordings totaling 24 hours.">
 </p>
 
-Download both benchmarks (about **186 GB**, excluding model weights) from [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) or [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE):
+Download both benchmarks (about **186 GB**, excluding model weights and pseudo labels) from [Hugging Face](https://huggingface.co/datasets/inclusionAI/Touch-AoE) or [ModelScope](https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE):
 
 ```bash
 # Hugging Face
 python -m pip install huggingface_hub
-hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+hf download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*' 'pseudo_labels/*' 'pseudo_labels_mini/*'
 ```
 
 ```bash
 # ModelScope
 python -m pip install modelscope
-modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*'
+modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir ../Touch-AoE-data --exclude 'weights/*' 'pseudo_labels/*' 'pseudo_labels_mini/*'
 ```
 
 To browse the annotations alongside the videos, launch the [viewer](https://huggingface.co/datasets/inclusionAI/Touch-AoE/blob/main/examples/view.py) and open the URL printed in the terminal:
