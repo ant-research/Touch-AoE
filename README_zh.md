@@ -31,11 +31,17 @@ FeelFormer-Base 使用 V-JEPA 2.1 ViT-B/16 骨干，输入为 512 × 288 的四�
 
 ## 演示
 
-[下载 OakInk2 视频](demo/oakink2.mp4) · [相机内参](demo/oakink2-camera.json) · [素材来源与许可](demo/NOTICE.md)
+每行从左到右依次为 **RGB 原视频、手部姿态（Pose）、表面交互场（SIF）、接触概率（Contact）和相对触觉响应（Response）**。青色和橙色网格分别表示左手和右手。最后两列用固定掌图展示接触位置和响应强度。点击预览可查看完整视频。
 
-![FeelFormer-Base 在 OakInk2 上的预测。从左到右为输入 RGB、投影后的手部关节和表面交互向量，以及相对触觉响应。](demo/oakink2-predictions.gif)
+**OakInk2 · 操作容器**　[完整预测（4.4 秒）](demo/oakink2-predictions.mp4) · [RGB](demo/oakink2.mp4) · [相机内参](demo/oakink2-camera.json)
 
-视频长 4.4 秒。GIF 展示模型预测。触觉响应色标固定为 0 到 0.3，所有帧使用同一色标。
+[![OakInk2 双手操作容器时的五栏同步预测](demo/oakink2-predictions.gif)](demo/oakink2-predictions.mp4)
+
+**Open-AoE · 整理抽屉中的物品**　[完整预测（18 秒）](demo/open-aoe-predictions.mp4) · [RGB](demo/open-aoe.mp4)
+
+[![Open-AoE 双手整理抽屉中物品时的五栏同步预测](demo/open-aoe-predictions.gif)](demo/open-aoe-predictions.mp4)
+
+Open-AoE 展示项目主页中的模型预测，该片段没有真实标注。[素材来源与许可](demo/NOTICE.md)
 
 ## 安装
 
@@ -70,7 +76,7 @@ modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --in
 
 ### 视频推理
 
-运行仓库附带的演示视频：
+使用带相机内参的 OakInk2 视频运行推理：
 
 ```bash
 touch-aoe-infer \
@@ -79,6 +85,16 @@ touch-aoe-infer \
   --checkpoint weights/model.pt \
   --mano-root external/mano \
   --output outputs/oakink2.npz
+```
+
+Open-AoE 的 RGB 片段未附带内参，可用以下命令生成新的预测：
+
+```bash
+touch-aoe-infer \
+  --video demo/open-aoe.mp4 \
+  --checkpoint weights/model.pt \
+  --mano-root external/mano \
+  --output outputs/open-aoe.npz
 ```
 
 如果使用自己的已校正 RGB 视频，请提供原始帧像素坐标下的 3 × 3 相机矩阵，例如 `{"K": [[540, 0, 256], [0, 540, 144], [0, 0, 1]]}`。缺少标定时可省略 `--camera`。推理沿用解码帧率，使用 30 fps 视频时，帧间距最接近训练数据。
@@ -106,18 +122,20 @@ predictions = predict_video(model, "demo/oakink2.mp4", camera=camera)
 
 ## 可视化预测
 
-将输入视频、相机内参和预测文件传给可视化命令，生成三栏 GIF：
+使用 OakInk2 视频、相机内参和预测文件生成五栏同步视频：
 
 ```bash
 touch-aoe-visualize \
   --video demo/oakink2.mp4 \
   --camera demo/oakink2-camera.json \
   --predictions outputs/oakink2.npz \
-  --response-max 0.3 \
-  --output outputs/oakink2-predictions.gif
+  --mano-root external/mano \
+  --output outputs/oakink2-predictions.mp4
 ```
 
-可用 `--surface contact` 显示接触头预测的概率。颜色刻度仅影响渲染。
+五栏视图需要相机内参来投影手部网格和 SIF。Open-AoE 示例可直接查看上方的完整预测视频。掌图仅在接触概率 ≥ 0.5 的顶点显示响应，默认色标为 0–1。可用 `--response-max` 调整色标，预测文件保持不变。
+
+将输出扩展名改为 `.gif` 可生成动图。使用 `--surface contact` 或 `--surface response` 可切换到原三栏布局。
 
 ## 输出
 

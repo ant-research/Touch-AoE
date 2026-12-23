@@ -27,11 +27,17 @@ FeelFormer-Base uses a V-JEPA 2.1 ViT-B/16 backbone and a causal window of four 
 
 ## Demo
 
-[Download the OakInk2 clip](demo/oakink2.mp4) · [Camera intrinsics](demo/oakink2-camera.json) · [Media attribution and license](demo/NOTICE.md)
+Each row shows **RGB, Pose, SIF, Contact, and Response** at the same instant. Cyan and orange meshes track the left and right hands. The two palm views show contact probability in green and relative tactile response in warm colors. Click a preview for the full video.
 
-![FeelFormer-Base predictions on OakInk2. The panels show input RGB, projected hand joints and surface interaction vectors, and relative tactile response.](demo/oakink2-predictions.gif)
+**OakInk2 · Handling a container**　[Full predictions (4.4 s)](demo/oakink2-predictions.mp4) · [RGB](demo/oakink2.mp4) · [Camera intrinsics](demo/oakink2-camera.json)
 
-The clip is 4.4 seconds long. The GIF shows model predictions. Its response color scale runs from 0 to 0.3 and is fixed across frames.
+[![Five synchronized views of two hands manipulating a container in OakInk2](demo/oakink2-predictions.gif)](demo/oakink2-predictions.mp4)
+
+**Open-AoE · Organizing a drawer**　[Full predictions (18 s)](demo/open-aoe-predictions.mp4) · [RGB](demo/open-aoe.mp4)
+
+[![Five synchronized views of hands sorting items in a drawer in Open-AoE](demo/open-aoe-predictions.gif)](demo/open-aoe-predictions.mp4)
+
+The Open-AoE example shows predictions from the project page. This clip has no ground-truth labels. [Media credits and licenses](demo/NOTICE.md)
 
 ## Install
 
@@ -66,7 +72,7 @@ modelscope download inclusionAI/Touch-AoE --repo-type dataset --local-dir . --in
 
 ### Predict from video
 
-Run on the bundled demo:
+Run on the calibrated OakInk2 clip:
 
 ```bash
 touch-aoe-infer \
@@ -75,6 +81,16 @@ touch-aoe-infer \
   --checkpoint weights/model.pt \
   --mano-root external/mano \
   --output outputs/oakink2.npz
+```
+
+The Open-AoE RGB excerpt has no bundled calibration. To generate fresh predictions, run:
+
+```bash
+touch-aoe-infer \
+  --video demo/open-aoe.mp4 \
+  --checkpoint weights/model.pt \
+  --mano-root external/mano \
+  --output outputs/open-aoe.npz
 ```
 
 For your own rectified RGB video, supply a 3 × 3 camera matrix in the original frame's pixel coordinates, for example `{"K": [[540, 0, 256], [0, 540, 144], [0, 0, 1]]}`. Omit `--camera` if calibration is unavailable. Inference follows the decoded frame rate. Use 30 fps footage for timing closest to the training data.
@@ -102,18 +118,20 @@ predictions = predict_video(model, "demo/oakink2.mp4", camera=camera)
 
 ## Visualize predictions
 
-Generate the three-panel GIF from the source video, its camera intrinsics, and the prediction archive:
+Render the five synchronized panels using the calibrated OakInk2 video and its predictions:
 
 ```bash
 touch-aoe-visualize \
   --video demo/oakink2.mp4 \
   --camera demo/oakink2-camera.json \
   --predictions outputs/oakink2.npz \
-  --response-max 0.3 \
-  --output outputs/oakink2-predictions.gif
+  --mano-root external/mano \
+  --output outputs/oakink2-predictions.mp4
 ```
 
-Use `--surface contact` to show the contact head's probabilities. The color scale affects rendering only.
+The five-panel view requires camera intrinsics to project the mesh and SIF. For Open-AoE, use the full prediction video above. The palm maps display response at vertices with contact probability ≥ 0.5. The default scale is 0–1. Adjust it with `--response-max` without changing the prediction archive.
+
+Use a `.gif` extension for an animation. Pass `--surface contact` or `--surface response` for the original three-panel layout.
 
 ## Outputs
 
