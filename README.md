@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  English | <a href="README_zh.md">简体中文</a>
+  English | <a href="README_zh.md">简体中文</a> &nbsp;·&nbsp; <a href="#wechat-group">WeChat Group</a>
 </p>
 
 <p align="center">
@@ -207,6 +207,15 @@ python examples/view.py .
 ```
 
 See the [Python examples](https://huggingface.co/datasets/inclusionAI/Touch-AoE#read-the-data-in-python) for loading Geometry and Tactile annotations, or open `README.md` in the downloaded folder.
+
+## WeChat Group
+
+Scan the QR code in WeChat to join the Open-AoE and Touch-AoE group. Discuss research ideas or ask for help using the datasets, running inference, or visualizing predictions.
+
+<p align="center">
+  <img src="docs/wechat-group.png" width="228" alt="QR code for the Open-AoE and Touch-AoE WeChat group"><br>
+  <sub>Scan before December 30, 2026.</sub>
+</p>
 
 ## Citation
 

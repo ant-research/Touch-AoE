@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | 简体中文
+  <a href="README.md">English</a> | 简体中文 &nbsp;·&nbsp; <a href="#微信交流群">微信交流群</a>
 </p>
 
 <p align="center">
@@ -211,6 +211,15 @@ python examples/view.py .
 ```
 
 如需用 Python 读取几何和触觉标注，请参阅[数据读取示例](https://huggingface.co/datasets/inclusionAI/Touch-AoE#read-the-data-in-python)或下载目录中的 `README.md`。
+
+## 微信交流群
+
+用微信扫码加入 Open-AoE 与 Touch-AoE 技术交流群，交流研究想法，或咨询数据集使用、模型推理和结果可视化等问题。
+
+<p align="center">
+  <img src="docs/wechat-group.png" width="228" alt="Open-AoE 与 Touch-AoE 技术交流群二维码"><br>
+  <sub>请在 2026 年 12 月 30 日前扫码入群。</sub>
+</p>
 
 ## 引用
 
