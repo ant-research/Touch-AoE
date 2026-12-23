@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/arXiv-Coming%20soon-b31b1b.svg" alt="arXiv coming soon">
+  <a href="https://arxiv.org/abs/2612.37032"><img src="https://img.shields.io/badge/arXiv-2612.37032-b31b1b.svg" alt="arXiv:2612.37032"></a>
   <a href="https://ant-research.github.io/Touch-AoE/"><img src="https://img.shields.io/badge/Project%20Page-Website-1677FF.svg" alt="Project Page"></a>
   <a href="https://huggingface.co/datasets/inclusionAI/Touch-AoE"><img src="https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E.svg" alt="Touch-AoE on Hugging Face"></a>
   <a href="https://www.modelscope.cn/datasets/inclusionAI/Touch-AoE"><img src="https://img.shields.io/badge/ModelScope-Dataset-624AFF.svg" alt="Touch-AoE on ModelScope"></a>
@@ -215,6 +215,9 @@ If you find Touch-AoE useful, please kindly cite our work:
             Li, Zishuo and Zhou, Zhaowen and Miao, Changtao and Zhang, Zhao and
             Zhang, Qun and Xu, Yingtian and Zhang, Bo and Li, Zhe and Zhu, Kai},
   year   = {2026},
-  url    = {https://ant-research.github.io/Touch-AoE/}
+  eprint = {2612.37032},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url    = {https://arxiv.org/abs/2612.37032}
 }
 ```
