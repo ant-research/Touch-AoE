@@ -813,26 +813,9 @@ copyBtn.addEventListener('click', async () => {
 /* ---------- cover teaser ---------- */
 const teaser = $('#hero-teaser');
 const teaserPlay = $('.hero-media .play');
-const mobileTeaser = matchMedia('(max-width: 640px)');
-const wideTeaser = { src: teaser.getAttribute('src'), poster: teaser.getAttribute('poster') };
-const teaserTime = teaserPlay.querySelector('time');
-const syncTeaser = () => {
-  const mobile = mobileTeaser.matches;
-  const src = mobile ? teaser.dataset.mobileSrc : wideTeaser.src;
-  const poster = mobile ? teaser.dataset.mobilePoster : wideTeaser.poster;
-  if (teaser.getAttribute('poster') !== poster) teaser.poster = poster;
-  teaserTime.textContent = mobile ? '0:32' : '2:12';
-  teaserTime.dateTime = mobile ? 'PT32S' : 'PT132S';
-  teaser.querySelector('a').href = src;
-  if (teaser.getAttribute('src') !== src) teaser.src = src;
-};
-syncTeaser();
-mobileTeaser.addEventListener('change', syncTeaser);
 teaser.controls = false;
 teaserPlay.hidden = false;
 const startTeaser = event => {
-  // Keep the current cut playing across orientation changes.
-  mobileTeaser.removeEventListener('change', syncTeaser);
   teaser.controls = true;
   teaserPlay.hidden = true;
   if (event.detail === 0) teaser.focus({ preventScroll: true });
@@ -847,8 +830,6 @@ teaser.addEventListener('click', event => {
 teaser.addEventListener('ended', () => {
   teaser.controls = false;
   teaserPlay.hidden = false;
-  syncTeaser();
-  mobileTeaser.addEventListener('change', syncTeaser);
   teaser.load();
 });
 
